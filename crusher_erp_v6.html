@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Crusher ERP — Punjab GST System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F4F6F9;--surface:#FFFFFF;--surface2:#F0F2F5;--surface3:#E8EBF0;--border:#DDE1E8;--border2:#C8CDD8;
+  --text:#131720;--text2:#4A5162;--text3:#8892A0;
+  --accent:#16422C;--accent2:#206040;--accent3:#2E8C5A;--accent-light:#E6F4EC;
+  --red:#C0392B;--red-light:#FEF0EF;--amber:#C47A15;--amber-light:#FEF6E7;
+  --blue:#1B4F8A;--blue-light:#EBF2FB;--green:#1A6B35;--green-light:#E8F5EC;
+  --purple:#6C3483;--purple-light:#F5EEF8;
+  --wa:#25D366;--wa-dark:#128C7E;
+  --sidebar-w:220px;--r:8px;--rl:12px;--rxl:16px;
+  --shadow:0 1px 3px rgba(0,0,0,0.08),0 4px 12px rgba(0,0,0,0.04);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.10),0 1px 4px rgba(0,0,0,0.06);
+  --shadow-lg:0 12px 40px rgba(0,0,0,0.14),0 2px 8px rgba(0,0,0,0.06);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;-webkit-font-smoothing:antialiased}
+
+/* ===== SIDEBAR ===== */
+.shell{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);background:var(--accent);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow-y:auto;overflow-x:hidden}
+.sidebar::-webkit-scrollbar{width:3px}.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.15)}
+.brand{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,0.10)}
+.brand-logo{display:flex;align-items:center;gap:10px}
+.brand-icon{width:34px;height:34px;background:rgba(255,255,255,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.brand-t{font-size:15px;font-weight:800;color:#fff;letter-spacing:-0.2px}
+.brand-s{font-size:10px;color:rgba(255,255,255,0.45);margin-top:1px;letter-spacing:0.4px;font-family:'JetBrains Mono',monospace}
+.snav{flex:1;padding:12px 8px}
+.ns{font-size:9px;font-weight:700;letter-spacing:1.2px;color:rgba(255,255,255,0.32);padding:10px 8px 4px;margin-top:6px;text-transform:uppercase}
+.ni{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,0.65);font-size:12.5px;font-weight:500;transition:all 0.15s;margin-bottom:1px;position:relative}
+.ni:hover{background:rgba(255,255,255,0.10);color:#fff}
+.ni.active{background:rgba(255,255,255,0.16);color:#fff;font-weight:700}
+.ni.active::before{content:'';position:absolute;left:0;top:20%;bottom:20%;width:3px;background:#5AE89A;border-radius:0 3px 3px 0}
+.nsvg{width:15px;height:15px;flex-shrink:0;opacity:0.85}
+.ni.active .nsvg,.ni:hover .nsvg{opacity:1}
+.sidebar-footer{padding:12px 10px;border-top:1px solid rgba(255,255,255,0.10)}
+.biz-pill{background:rgba(255,255,255,0.08);border-radius:8px;padding:8px 10px;cursor:pointer;transition:background 0.15s}
+.biz-pill:hover{background:rgba(255,255,255,0.14)}
+.biz-name{font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.biz-gstin{font-size:9px;color:rgba(255,255,255,0.4);font-family:'JetBrains Mono',monospace;margin-top:1px}
+
+/* ===== MAIN ===== */
+.main{flex:1;overflow-y:auto;padding:24px;min-width:0}
+.ph{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:10px}
+.pt{font-size:22px;font-weight:800;letter-spacing:-0.4px;color:var(--text)}
+.ps{font-size:12px;color:var(--text3);margin-top:3px}
+
+/* ===== CARDS ===== */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rxl);padding:18px;box-shadow:var(--shadow)}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:16px 18px;box-shadow:var(--shadow);transition:box-shadow 0.15s,transform 0.15s}
+.stat:hover{box-shadow:var(--shadow-md);transform:translateY(-1px)}
+.slbl{font-size:10.5px;color:var(--text3);font-weight:700;letter-spacing:0.6px;text-transform:uppercase;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.sval{font-size:26px;font-weight:800;letter-spacing:-0.5px}
+.sval-sm{font-size:19px;font-weight:800;letter-spacing:-0.3px}
+.sval-sub{font-size:11px;color:var(--text3);margin-top:4px}
+.stat-accent{border-left:3px solid var(--accent3)}
+.stat-green{border-left:3px solid var(--green)}
+.stat-amber{border-left:3px solid var(--amber)}
+.stat-red{border-left:3px solid var(--red)}
+.stat-blue{border-left:3px solid var(--blue)}
+
+/* ===== GRIDS ===== */
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+
+/* ===== BADGES ===== */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;letter-spacing:0.2px}
+.bg{background:#E3F2E9;color:#1A6B35}
+.ba{background:#FEF3E2;color:#9A5A10}
+.bb{background:#E8F0FB;color:#1B4F8A}
+.br{background:#FEECEB;color:#8B2222}
+.bgr{background:#E3F2E9;color:#1A6B35}
+.bpd{background:#FEF6E0;color:#8B6000}
+.bdb{background:#FEECEB;color:#8B2222}
+.badge-gray{background:var(--surface2);color:var(--text2)}
+
+/* ===== BUTTONS ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-size:12.5px;font-weight:600;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all 0.15s;font-family:inherit;line-height:1}
+.btn:hover{background:var(--surface2);border-color:var(--border2)}
+.btn:active{transform:scale(0.98)}
+.btnp{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btnp:hover{background:var(--accent2);border-color:var(--accent2)}
+.btng{background:var(--green);color:#fff;border-color:var(--green)}
+.btng:hover{background:#145a2b}
+.btnr{background:var(--red);color:#fff;border-color:var(--red)}
+.btnr:hover{background:#a93226}
+.btnb{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btnb:hover{background:#153d6f}
+.btna{background:var(--amber);color:#fff;border-color:var(--amber)}
+.btnwa{background:var(--wa);color:#fff;border-color:var(--wa)}
+.btnwa:hover{background:var(--wa-dark)}
+.btnsms{background:#5856D6;color:#fff;border-color:#5856D6}
+.btn-sm{padding:5px 10px;font-size:11.5px;border-radius:6px}
+.btn-xs{padding:3px 8px;font-size:11px;border-radius:6px}
+.btn-icon{padding:7px;border-radius:7px}
+
+/* ===== FORMS ===== */
+input,select,textarea{width:100%;padding:8px 11px;border:1px solid var(--border);border-radius:var(--r);font-size:13px;color:var(--text);background:var(--surface);font-family:inherit;outline:none;transition:border-color 0.15s,box-shadow 0.15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent3);box-shadow:0 0 0 3px rgba(46,140,90,0.12)}
+input[type=number]{-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+input:read-only{background:var(--surface2);color:var(--text3);cursor:default}
+input:read-only:focus{border-color:var(--border);box-shadow:none}
+.fg-row{margin-bottom:13px}
+.flbl{display:block;font-size:11.5px;font-weight:700;color:var(--text2);margin-bottom:5px;letter-spacing:0.2px}
+.req{color:var(--red);margin-left:2px}
+.field-hint{font-size:10.5px;color:var(--text3);margin-top:3px}
+input[type=date]{cursor:pointer}
+
+/* ===== TABLES ===== */
+.tbl{overflow-x:auto;border-radius:var(--r)}
+.tbl::-webkit-scrollbar{height:4px}.tbl::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+thead{background:var(--surface2)}
+th{text-align:left;padding:9px 12px;font-size:10.5px;font-weight:700;color:var(--text3);letter-spacing:0.6px;text-transform:uppercase;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFBFC}
+tbody tr{transition:background 0.08s}
+
+/* ===== SEGMENT TABS ===== */
+.seg-tabs{display:flex;gap:3px;background:var(--surface2);padding:3px;border-radius:var(--r);width:fit-content;border:1px solid var(--border)}
+.seg-tab{padding:6px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text3);border:none;background:transparent;font-family:inherit;transition:all 0.15s}
+.seg-tab.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow);font-weight:700}
+.seg-tab:hover:not(.on){color:var(--text2);background:rgba(0,0,0,0.04)}
+
+/* ===== STATUS ===== */
+.tx-cr{color:var(--green);font-weight:700}
+.tx-dr{color:var(--red);font-weight:700}
+.tx-pd{color:var(--amber);font-weight:700}
+.empty{text-align:center;padding:40px 20px;color:var(--text3);font-size:13px}
+.empty-icon{font-size:32px;margin-bottom:8px;opacity:0.5}
+
+/* ===== MODALS ===== */
+.mo-ov{position:fixed;inset:0;background:rgba(10,14,20,0.55);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.mo-box{background:var(--surface);border-radius:var(--rxl);padding:24px;max-width:540px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);border:1px solid var(--border)}
+.mo-title{font-size:17px;font-weight:800;margin-bottom:18px;letter-spacing:-0.3px;display:flex;align-items:center;justify-content:space-between}
+.mo-close{cursor:pointer;color:var(--text3);padding:4px;border-radius:6px;transition:color 0.15s}
+.mo-close:hover{color:var(--text);background:var(--surface2)}
+.mo-section{font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:10px;margin-top:4px}
+
+/* ===== PAYMENT STATUS ===== */
+.pay-selector{display:flex;gap:8px;margin-top:4px}
+.pay-opt{flex:1;padding:10px 8px;border-radius:var(--r);border:1.5px solid var(--border);cursor:pointer;text-align:center;font-size:12px;font-weight:700;transition:all 0.15s;background:var(--surface)}
+.pay-opt:hover{border-color:var(--border2);background:var(--surface2)}
+.pay-opt.sel-paid{background:#E3F2E9;border-color:#2D6A4A;color:#1A6B35}
+.pay-opt.sel-pending{background:#FEF6E0;border-color:#C47A15;color:#9A5A10}
+.pay-opt.sel-debt{background:#FEECEB;border-color:#C0392B;color:#C0392B}
+.ps-pill{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.ps-paid{background:#E3F2E9;color:#1A6B35}
+.ps-pending{background:#FEF6E0;color:#9A5A10}
+.ps-debt{background:#FEECEB;color:#C0392B}
+
+/* ===== CALC BOX ===== */
+.calc-box{background:linear-gradient(135deg,var(--accent-light),#f0f8f4);border:1px solid #b8d8c4;border-radius:var(--r);padding:14px}
+.cr{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0}
+.cr.tot{border-top:1px solid var(--accent2);margin-top:8px;padding-top:10px;font-size:15px;font-weight:800;color:var(--accent)}
+
+/* ===== SHARE PANEL ===== */
+.share-panel{background:var(--surface2);border:1px solid var(--border);border-radius:var(--rxl);padding:16px;margin-top:12px}
+.wa-preview{background:#E8FBF0;border:1px solid #b8e8cc;border-radius:var(--r);padding:12px;font-size:11px;color:#0d5e3a;font-family:'JetBrains Mono',monospace;white-space:pre-wrap;line-height:1.7;max-height:180px;overflow-y:auto;word-break:break-word;margin-top:6px}
+.sms-preview{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:10px;font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace;line-height:1.6;word-break:break-word;margin-top:6px}
+.sent-badge{display:inline-flex;align-items:center;gap:5px;background:#E3F2E9;color:#128C7E;border:1px solid #b8e8cc;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700}
+
+/* ===== STOCK BAR ===== */
+.stock-bar-wrap{background:var(--surface2);border-radius:6px;height:8px;overflow:hidden;margin-top:4px;border:1px solid var(--border)}
+.stock-bar{height:8px;background:linear-gradient(90deg,var(--accent3),var(--green));border-radius:6px;transition:width 0.5s ease}
+.stock-bar.low{background:linear-gradient(90deg,#C0392B,#E74C3C)}
+.stock-bar.mid{background:linear-gradient(90deg,#C47A15,#E8A020)}
+
+/* ===== DATE RANGE FILTER ===== */
+.date-filter{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:6px 10px;flex-wrap:wrap}
+.date-filter label{font-size:11px;font-weight:700;color:var(--text3);white-space:nowrap}
+.date-filter input[type=date]{width:130px;padding:4px 8px;font-size:12px;border:1px solid var(--border);border-radius:6px}
+.date-filter .btn{padding:5px 12px;font-size:11.5px}
+.filter-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.filter-bar select{width:auto;padding:6px 10px;font-size:12px}
+.filter-bar input[type=text]{padding:6px 10px;font-size:12px}
+.quick-dates{display:flex;gap:4px;flex-wrap:wrap}
+.qd-btn{padding:4px 9px;font-size:11px;font-weight:600;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text2);transition:all 0.12s;font-family:inherit}
+.qd-btn:hover,.qd-btn.active{background:var(--accent-light);border-color:var(--accent3);color:var(--accent)}
+
+/* ===== TOAST ===== */
+#toast-wrap{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--text);color:#fff;border-radius:var(--r);padding:10px 16px;font-size:13px;font-weight:600;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:8px;max-width:320px;animation:slideIn 0.3s ease}
+.toast.success{background:var(--accent2)}
+.toast.error{background:var(--red)}
+.toast.warning{background:var(--amber)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes slideOut{from{transform:translateX(0);opacity:1}to{transform:translateX(110%);opacity:0}}
+
+/* ===== DIVIDER ===== */
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* ===== ALERTS ===== */
+.alert{border-radius:var(--r);padding:10px 14px;font-size:12px;margin:6px 0;display:flex;align-items:flex-start;gap:8px}
+.alert-success{background:#E3F2E9;color:#1A6B35;border:1px solid #b8dfc4}
+.alert-warning{background:#FEF6E0;color:#9A5A10;border:1px solid #F0C040}
+.alert-error{background:#FEECEB;color:#8B2222;border:1px solid #f4bbb8}
+.alert-info{background:#EBF2FB;color:#1B4F8A;border:1px solid #b8d4f0}
+
+/* ===== SECTION HEADER ===== */
+.section-hdr{font-size:13px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border);color:var(--text)}
+.section-hdr svg{color:var(--accent3)}
+
+/* ===== SETTINGS PAGE ===== */
+.settings-group{background:var(--surface);border:1px solid var(--border);border-radius:var(--rxl);padding:20px;margin-bottom:14px;box-shadow:var(--shadow)}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+
+/* ===== INVOICE PREVIEW ===== */
+.inv-doc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rxl);overflow:hidden;box-shadow:var(--shadow)}
+.inv-header{background:linear-gradient(135deg,var(--accent) 0%,var(--accent2) 100%);color:#fff;padding:18px 20px}
+
+/* ===== PRINT STYLES ===== */
+@media print{
+  .sidebar,.btn,.share-panel,.ph>div:last-child,.filter-bar,.date-filter,.quick-dates{display:none!important}
+  .main{padding:0!important}
+  body{background:white!important}
+  .card,.stat,.inv-doc{box-shadow:none!important;border:1px solid #ccc!important}
+}
+
+/* ===== SEARCH ===== */
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);pointer-events:none}
+.search-wrap input{padding-left:32px}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .sidebar{width:54px}.brand-t,.brand-s,.ns,.ni span,.sidebar-footer .biz-name,.sidebar-footer .biz-gstin{display:none}
+  .ni{justify-content:center;padding:10px}.brand-icon{margin:0 auto}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .main{padding:14px}
+}
+
+/* ===== MISC ===== */
+.mono{font-family:'JetBrains Mono',monospace}
+.tag-chip{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:600;background:var(--surface2);color:var(--text3);border:1px solid var(--border)}
+.progress-ring{transform-origin:center;transition:stroke-dashoffset 0.5s ease}
+.card-divider{height:1px;background:var(--border);margin:12px -18px}
+</style>
+</head>
+<body>
+<div class="shell" id="app">
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">
+        <div class="brand-icon">🪨</div>
+        <div><div class="brand-t">Crusher ERP</div><div class="brand-s">PUNJAB GST v6</div></div>
+      </div>
+    </div>
+    <nav class="snav">
+      <div class="ns">Operations</div>
+      <div class="ni active" onclick="nav('dashboard')">
+        <svg class="nsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard</span>
+      </div>
+      <div class="ni" onclick="nav('slip')">
+        <svg class="nsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+        <span>Generate Slip</span>
+      </div>
+      <div class="ni" onclick="nav('invoice')">
+        <svg class="nsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <span>Generate Invoice</span>
+      </div>
+      <div class="ns">Finance</div>
+      <div class="ni" onclick="nav('ledger')">
+        <svg class="nsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+        <span>Credit / Debit Ledger</span>
+      </div>
+      <div class="ns">Analytics</div>
+      <div class="ni" onclick="nav('analytics')">
+        <svg class="nsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Sales Analytics</span>
+      </div>
+      <div class="ni" onclick="nav('stock')">
+        <svg class="nsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Stock Overview</span>
+      </div>
+      <div class="ns">Records</div>
+      <div class="ni" onclick="nav('slips')">
+        <svg class="nsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        <span>All Slips</span>
+      </div>
+      <div class="ni" onclick="nav('invoices')">
+        <svg class="nsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        <span>All Invoices</span>
+      </div>
+      <div class="ns">Master Data</div>
+      <div class="ni" onclick="nav('materials')">
+        <svg class="nsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+        <span>Materials</span>
+      </div>
+      <div class="ni" onclick="nav('parties')">
+        <svg class="nsvg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        <span>Parties</span>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="biz-pill" onclick="nav('settings')">
+        <div class="biz-name" id="sb-biz-name">Your Crusher</div>
+        <div class="biz-gstin" id="sb-gstin">03XXXXX0000X0XX</div>
+      </div>
+    </div>
+  </div>
+  <div class="main" id="mc"></div>
+</div>
+<div id="toast-wrap"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const STATES=["Punjab","Haryana","Himachal Pradesh","Uttarakhand","Uttar Pradesh","Rajasthan","Delhi","Chandigarh","Jammu & Kashmir","Maharashtra","Gujarat","Karnataka","Tamil Nadu","West Bengal","Madhya Pradesh","Bihar","Other"];
+
+let DB={
+  materials:[
+    {id:1,material_name:"20mm",unit:"Ton",rate:0,gst_percent:5,hsn_code:"251710",stock_tons:0,stock_value:0,min_stock:0},
+    {id:2,material_name:"10mm",unit:"Ton",rate:0,gst_percent:5,hsn_code:"251710",stock_tons:0,stock_value:0,min_stock:0},
+    {id:3,material_name:"40mm",unit:"Ton",rate:0,gst_percent:5,hsn_code:"251710",stock_tons:0,stock_value:0,min_stock:0},
+    {id:4,material_name:"65mm",unit:"Ton",rate:0,gst_percent:5,hsn_code:"251710",stock_tons:0,stock_value:0,min_stock:0},
+    {id:5,material_name:"River Sand",unit:"Ton",rate:0,gst_percent:5,hsn_code:"250510",stock_tons:0,stock_value:0,min_stock:0},
+  ],
+  parties:[],slips:[],invoices:[],ledger:[],
+  counters:{slip:1000,invoice:100,ledger:1},
+  bizInfo:{name:"Your Crusher & Aggregates",gstin:"03XXXXX0000X0XX",address:"Village/Area, Dist., Punjab",phone:""}
+};
+
+function loadDB(){const s=localStorage.getItem('crusher_erp_v6');if(s)try{DB=JSON.parse(s)}catch(e){}
+  // Migrate from v5
+  const v5=localStorage.getItem('crusher_erp_v5');
+  if(v5&&!localStorage.getItem('crusher_erp_v6'))try{DB=JSON.parse(v5);localStorage.setItem('crusher_erp_v6',v5);toast('Data migrated from v5 ✓','success');}catch(e){}
+}
+function saveDB(){localStorage.setItem('crusher_erp_v6',JSON.stringify(DB));updateSidebarBiz();}
+loadDB();
+
+// Migrate fields
+DB.materials.forEach(m=>{
+  if(m.stock_tons===undefined)m.stock_tons=0;
+  if(m.stock_value===undefined)m.stock_value=0;
+  if(m.min_stock===undefined)m.min_stock=0;
+  if(!m.hsn_code)m.hsn_code='251710';
+});
+if(!DB.bizInfo)DB.bizInfo={name:"Your Crusher & Aggregates",gstin:"03XXXXX0000X0XX",address:"Village/Area, Dist., Punjab",phone:""};
+if(!DB.counters)DB.counters={slip:1000,invoice:100,ledger:1};
+
+function updateSidebarBiz(){
+  const e1=document.getElementById('sb-biz-name');const e2=document.getElementById('sb-gstin');
+  if(e1)e1.textContent=DB.bizInfo.name||'Your Crusher';
+  if(e2)e2.textContent=DB.bizInfo.gstin||'—';
+}
+updateSidebarBiz();
+
+// ===== HELPERS =====
+function calcGST(qty,rate,gstPct,partyState){
+  const base=parseFloat((qty*rate).toFixed(2));
+  const gstAmt=parseFloat((base*gstPct/100).toFixed(2));
+  const final=parseFloat((base+gstAmt).toFixed(2));
+  const isPunjab=partyState==="Punjab";
+  return{base,gstAmt,final,
+    cgst:isPunjab?parseFloat((gstAmt/2).toFixed(2)):0,
+    sgst:isPunjab?parseFloat((gstAmt/2).toFixed(2)):0,
+    igst:isPunjab?0:gstAmt,isPunjab};
+}
+const fmt=n=>Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:0});
+const fmt2=n=>Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:3,maximumFractionDigits:3});
+const fmtMT=n=>(Number(n||0)/1000).toLocaleString('en-IN',{minimumFractionDigits:4,maximumFractionDigits:4})+' MT';
+const today=()=>new Date().toISOString().split('T')[0];
+const partyBalance=pid=>{let b=0;DB.ledger.filter(e=>e.party_id===pid).forEach(e=>{b+=e.type==='credit'?e.amount:-e.amount});return b};
+const totalBalance=()=>{let b=0;DB.ledger.forEach(e=>{b+=e.type==='credit'?e.amount:-e.amount});return b};
+const stockSold=mid=>DB.slips.filter(s=>s.material_id===mid).reduce((a,s)=>a+s.quantity,0);
+const stockRemaining=mid=>{const m=DB.materials.find(x=>x.id===mid);return Math.max(0,(m?m.stock_tons:0)-stockSold(mid));};
+const payLabel=p=>p==='paid'?'Paid':p==='pending'?'Pending':'Debt';
+const payClass=p=>p==='paid'?'ps-paid':p==='pending'?'ps-pending':'ps-debt';
+const payBadge=p=>p==='paid'?'bgr':p==='pending'?'bpd':'bdb';
+const gstTypeLabel=(state)=>state==='Punjab'?'CGST+SGST (Intra)':'IGST (Inter)';
+const gstTypeBadge=(state)=>state==='Punjab'?'bg':'bb';
+
+// ===== TOAST =====
+function toast(msg,type='success',dur=3000){
+  const w=document.getElementById('toast-wrap');if(!w) return;
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  const icon=type==='success'?'✓':type==='error'?'✕':'⚠';
+  t.innerHTML=`<span>${icon}</span><span>${msg}</span>`;
+  w.appendChild(t);
+  setTimeout(()=>{t.style.animation='slideOut 0.3s ease forwards';setTimeout(()=>t.remove(),300);},dur);
+}
+
+// ===== DATE FILTER HELPERS =====
+function dateRangeFilter(slips,from,to){
+  if(!from&&!to) return slips;
+  return slips.filter(s=>{
+    const d=s.date.split('T')[0];
+    if(from&&d<from) return false;
+    if(to&&d>to) return false;
+    return true;
+  });
+}
+function getQuickRange(q){
+  const now=new Date();const y=now.getFullYear();const m=now.getMonth();const d=now.getDate();
+  if(q==='today'){const t=today();return[t,t];}
+  if(q==='yesterday'){const y2=new Date(now);y2.setDate(d-1);const s=y2.toISOString().split('T')[0];return[s,s];}
+  if(q==='week'){const s=new Date(now);s.setDate(d-6);return[s.toISOString().split('T')[0],today()];}
+  if(q==='month'){return[`${y}-${String(m+1).padStart(2,'0')}-01`,today()];}
+  if(q==='lastmonth'){const lm=new Date(y,m,0);const fs=new Date(y,m-1,1);return[fs.toISOString().split('T')[0],lm.toISOString().split('T')[0]];}
+  if(q==='quarter'){const qs=new Date(y,Math.floor(m/3)*3,1);return[qs.toISOString().split('T')[0],today()];}
+  if(q==='year'){return[`${y}-01-01`,today()];}
+  return[null,null];
+}
+function renderDateFilter(id,onChangeFn){
+  return`<div class="date-filter" id="df-${id}">
+    <label>From</label>
+    <input type="date" id="df-from-${id}" onchange="${onChangeFn}()">
+    <label>To</label>
+    <input type="date" id="df-to-${id}" value="${today()}" onchange="${onChangeFn}()">
+    <div class="quick-dates">
+      <button class="qd-btn" onclick="setQuickDate('${id}','today','${onChangeFn}')">Today</button>
+      <button class="qd-btn" onclick="setQuickDate('${id}','week','${onChangeFn}')">7D</button>
+      <button class="qd-btn active" onclick="setQuickDate('${id}','month','${onChangeFn}')">Month</button>
+      <button class="qd-btn" onclick="setQuickDate('${id}','quarter','${onChangeFn}')">Quarter</button>
+      <button class="qd-btn" onclick="setQuickDate('${id}','year','${onChangeFn}')">Year</button>
+      <button class="qd-btn" onclick="clearDates('${id}','${onChangeFn}')">All</button>
+    </div>
+  </div>`;
+}
+function setQuickDate(id,q,fn){
+  const[from,to]=getQuickRange(q);
+  const ef=document.getElementById('df-from-'+id);const et=document.getElementById('df-to-'+id);
+  if(ef)ef.value=from||'';if(et)et.value=to||'';
+  document.querySelectorAll(`#df-${id} .qd-btn`).forEach(b=>b.classList.remove('active'));
+  // Mark active
+  const map={today:0,week:1,month:2,quarter:3,year:4};
+  const btns=document.querySelectorAll(`#df-${id} .qd-btn`);
+  if(map[q]!==undefined&&btns[map[q]])btns[map[q]].classList.add('active');
+  if(fn) window[fn]&&window[fn]();
+}
+function clearDates(id,fn){
+  const ef=document.getElementById('df-from-'+id);const et=document.getElementById('df-to-'+id);
+  if(ef)ef.value='';if(et)et.value='';
+  document.querySelectorAll(`#df-${id} .qd-btn`).forEach(b=>b.classList.remove('active'));
+  const btns=document.querySelectorAll(`#df-${id} .qd-btn`);if(btns[5])btns[5].classList.add('active');
+  if(fn) window[fn]&&window[fn]();
+}
+function getDFRange(id){
+  return{from:document.getElementById('df-from-'+id)?.value||null,to:document.getElementById('df-to-'+id)?.value||null};
+}
+
+// ===== SHARE ENGINE =====
+function buildWAMsg(obj){
+  const party=DB.parties.find(p=>p.party_id===obj.party_id)||{party_name:'Customer',state:'—',phone:''};
+  const mat=DB.materials.find(m=>m.id===obj.material_id)||{material_name:'Material',hsn_code:'—'};
+  const isPunjab=obj.party_state==='Punjab';
+  const biz=DB.bizInfo;
+  const isInv=obj.invoice_id!==undefined;
+  const ref=isInv?`INV-${obj.invoice_id}`:`SLIP-${obj.slip_id}`;
+  const ps=obj.payment_status||'pending';
+  return`*${biz.name}*\nGSTIN: ${biz.gstin} | Punjab\n─────────────────\n*TAX INVOICE (M-Form)*\nRef: *${ref}* | ${new Date(obj.date).toLocaleDateString('en-IN')}\n─────────────────\n*Party:* ${party.party_name}\n*State:* ${party.state}\n*Vehicle:* ${obj.vehicle_number}\n─────────────────\n*Material:* ${mat.material_name} (HSN: ${mat.hsn_code})\n*Qty:* ${obj.quantity} Ton @ ₹${obj.rate}/T\n─────────────────\n*Taxable:* ₹${fmt2(obj.base_amount)}\n${isPunjab?`*CGST ${obj.gst_percent/2}%:* ₹${fmt2(obj.cgst)}\n*SGST ${obj.gst_percent/2}%:* ₹${fmt2(obj.sgst)}`:`*IGST ${obj.gst_percent}%:* ₹${fmt2(obj.igst)}`}\n─────────────────\n*TOTAL: ₹${fmt2(obj.final_amount)}*\n*Payment: ${payLabel(ps)}*\n─────────────────\n_Generated by Crusher ERP_`;
+}
+function buildSMSMsg(obj){
+  const party=DB.parties.find(p=>p.party_id===obj.party_id)||{party_name:'Customer'};
+  const mat=DB.materials.find(m=>m.id===obj.material_id)||{material_name:'Mat'};
+  const isInv=obj.invoice_id!==undefined;
+  const ref=isInv?`INV-${obj.invoice_id}`:`SLP-${obj.slip_id}`;
+  const ps=obj.payment_status||'pending';
+  return`${DB.bizInfo.name}: ${ref} | ${party.party_name} | ${mat.material_name} ${obj.quantity}T | Total:Rs.${fmt2(obj.final_amount)} | GST:Rs.${fmt2(obj.gst_amount)} | ${payLabel(ps)}`;
+}
+function shareWA(obj,phone){
+  const msg=buildWAMsg(obj);const enc=encodeURIComponent(msg);
+  const num=(phone||'').replace(/\D/g,'');
+  window.open(num?`https://wa.me/${num.startsWith('91')?num:'91'+num}?text=${enc}`:`https://wa.me/?text=${enc}`,'_blank');
+}
+function shareSMS(obj,phone){
+  const msg=buildSMSMsg(obj);const enc=encodeURIComponent(msg);
+  const num=(phone||'').replace(/\D/g,'');
+  window.open(num?`sms:${num}?body=${enc}`:`sms:?body=${enc}`,'_blank');
+}
+function doShare(cid,objStr,type){
+  const obj=JSON.parse(objStr);
+  const phone=document.getElementById('sh-phone-'+cid)?.value||'';
+  if(type==='wa') shareWA(obj,phone);
+  else if(type==='sms') shareSMS(obj,phone);
+  else{
+    const msg=type==='cwa'?buildWAMsg(obj):buildSMSMsg(obj);
+    navigator.clipboard.writeText(msg).catch(()=>{const ta=document.createElement('textarea');ta.value=msg;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);});
+    const el=document.getElementById('cp-'+cid);if(el){el.style.display='inline-flex';setTimeout(()=>el.style.display='none',2200);}
+    toast('Copied to clipboard!','success');
+  }
+}
+function sharePanel(obj,cid){
+  const el=document.getElementById(cid);if(!el) return;
+  const party=DB.parties.find(p=>p.party_id===obj.party_id)||{phone:''};
+  const osafe=JSON.stringify(obj).replace(/"/g,'&quot;');
+  const waMsg=buildWAMsg(obj).replace(/\*/g,'').replace(/_/g,'');
+  const smsMsg=buildSMSMsg(obj);
+  el.innerHTML=`<div class="share-panel">
+    <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;gap:6px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+      Send via
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+      <input type="tel" id="sh-phone-${cid}" value="${party.phone||''}" placeholder="Party phone (auto-filled)" style="max-width:200px;font-size:12px">
+      <span style="font-size:10px;color:var(--text3)">Leave blank to pick on WhatsApp</span>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">
+      <button class="btn btnwa btn-sm" onclick="doShare('${cid}','${osafe}','wa')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        WhatsApp
+      </button>
+      <button class="btn btnsms btn-sm" onclick="doShare('${cid}','${osafe}','sms')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+        SMS
+      </button>
+      <button class="btn btn-sm" onclick="doShare('${cid}','${osafe}','cwa')">📋 Copy WA</button>
+      <button class="btn btn-sm" onclick="doShare('${cid}','${osafe}','csms')">📋 Copy SMS</button>
+      <span class="sent-badge" id="cp-${cid}" style="display:none">✓ Copied!</span>
+    </div>
+    <div style="font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:4px">WhatsApp Preview</div>
+    <div class="wa-preview">${waMsg}</div>
+    <div style="font-size:10.5px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin:8px 0 4px">SMS Preview</div>
+    <div class="sms-preview">${smsMsg}</div>
+  </div>`;
+}
+
+// ===== ROUTING =====
+let page='dashboard';
+let chartInst={};
+function nav(p){
+  page=p;
+  document.querySelectorAll('.ni').forEach(el=>el.classList.remove('active'));
+  const pm={dashboard:0,slip:1,invoice:2,ledger:3,analytics:4,stock:5,slips:6,invoices:7,materials:8,parties:9,settings:10};
+  const items=document.querySelectorAll('.ni');
+  if(items[pm[p]])items[pm[p]].classList.add('active');
+  Object.values(chartInst).forEach(c=>{try{c.destroy()}catch(e){}});
+  chartInst={};
+  render();
+  document.getElementById('mc')?.scrollTo(0,0);
+}
+function render(){
+  const mc=document.getElementById('mc');if(!mc) return;
+  const pages={dashboard:renderDash,slip:renderSlip,invoice:renderInvForm,ledger:renderLedger,analytics:renderAnalytics,stock:renderStock,slips:renderSlips,invoices:renderInvoices,materials:renderMats,parties:renderParties,settings:renderSettings};
+  mc.innerHTML=(pages[page]||renderDash)();
+  if(page==='analytics') initCharts(anPeriod);
+  if(page==='dashboard'){initDashChart();setQuickDate('dash','month','dashFilterChanged');}
+  if(page==='stock') initStockChart();
+  if(page==='slips') setQuickDate('slips','month','slipsFilterChanged');
+  if(page==='invoices') setQuickDate('inv','month','invFilterChanged');
+}
+
+// ===== DASHBOARD =====
+let dashFromDate=null,dashToDate=null;
+function dashFilterChanged(){
+  const{from,to}=getDFRange('dash');dashFromDate=from;dashToDate=to;
+  const mc=document.getElementById('mc');if(!mc) return;
+  const statsEl=document.getElementById('dash-stats');
+  const partyEl=document.getElementById('dash-party-table');
+  const recentEl=document.getElementById('dash-recent');
+  if(statsEl)statsEl.outerHTML=renderDashStats(from,to);
+  if(partyEl)partyEl.outerHTML=renderPartyTable(from,to);
+  if(recentEl)recentEl.outerHTML=renderRecentSlips(from,to);
+  // Rebuild chart
+  Object.values(chartInst).forEach(c=>{try{c.destroy()}catch(e){}});chartInst={};
+  initDashChart(from,to);
+}
+function renderDashStats(from,to){
+  const filtered=dateRangeFilter(DB.slips,from,to);
+  const ts=today();const tdSlips=DB.slips.filter(s=>s.date.startsWith(ts));
+  const tdRev=tdSlips.reduce((a,s)=>a+s.final_amount,0);
+  const totalRev=filtered.reduce((a,s)=>a+s.final_amount,0);
+  const paidAmt=filtered.filter(s=>s.payment_status==='paid').reduce((a,s)=>a+s.final_amount,0);
+  const pendingAmt=filtered.filter(s=>s.payment_status==='pending').reduce((a,s)=>a+s.final_amount,0);
+  const debtAmt=filtered.filter(s=>s.payment_status==='debt').reduce((a,s)=>a+s.final_amount,0);
+  const totalSoldT=filtered.reduce((a,s)=>a+s.quantity,0);
+  const paidSlips=filtered.filter(s=>s.payment_status==='paid');
+  const pendSlips=filtered.filter(s=>s.payment_status==='pending');
+  const debtSlips=filtered.filter(s=>s.payment_status==='debt');
+  return`<div id="dash-stats">
+  <div class="g4" style="margin-bottom:14px">
+    <div class="stat stat-accent">
+      <div class="slbl"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>Revenue</div>
+      <div class="sval" style="color:var(--accent);font-size:20px">₹${fmt(totalRev)}</div>
+      <div class="sval-sub">Today: ₹${fmt(tdRev)} · ${tdSlips.length} slip${tdSlips.length!==1?'s':''}</div>
+    </div>
+    <div class="stat stat-red">
+      <div class="slbl"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>Outstanding</div>
+      <div class="sval" style="color:${(pendingAmt+debtAmt)>0?'var(--red)':'var(--green)'};font-size:20px">₹${fmt(pendingAmt+debtAmt)}</div>
+      <div class="sval-sub">Pending + Debt receivable</div>
+    </div>
+    <div class="stat stat-blue">
+      <div class="slbl"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Qty Sold</div>
+      <div class="sval" style="font-size:18px">${fmt2(totalSoldT)} T</div>
+      <div class="sval-sub" style="color:var(--accent2);font-weight:700">${(totalSoldT/1000).toFixed(4)} MT</div>
+    </div>
+    <div class="stat" style="border-left:3px solid var(--purple)">
+      <div class="slbl"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Slips / Invoices</div>
+      <div class="sval" style="font-size:20px">${filtered.length}</div>
+      <div class="sval-sub">${DB.invoices.length} invoiced · ${DB.parties.length} parties</div>
+    </div>
+  </div>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="stat stat-green">
+      <div class="slbl">💚 Paid Amount</div>
+      <div class="sval-sm tx-cr">₹${fmt(paidAmt)}</div>
+      <div class="sval-sub">${paidSlips.length} slips · ${(paidSlips.reduce((a,s)=>a+s.quantity,0)/1000).toFixed(4)} MT</div>
+    </div>
+    <div class="stat stat-amber">
+      <div class="slbl">🟡 Pending Amount</div>
+      <div class="sval-sm tx-pd">₹${fmt(pendingAmt)}</div>
+      <div class="sval-sub">${pendSlips.length} slips · ${(pendSlips.reduce((a,s)=>a+s.quantity,0)/1000).toFixed(4)} MT</div>
+    </div>
+    <div class="stat stat-red">
+      <div class="slbl">🔴 Debt Amount</div>
+      <div class="sval-sm tx-dr">₹${fmt(debtAmt)}</div>
+      <div class="sval-sub">${debtSlips.length} slips · ${(debtSlips.reduce((a,s)=>a+s.quantity,0)/1000).toFixed(4)} MT</div>
+    </div>
+  </div>
+  </div>`;
+}
+function renderPartyTable(from,to){
+  const filtered=dateRangeFilter(DB.slips,from,to);
+  const partyRows=DB.parties.map(p=>{
+    const pSlips=filtered.filter(s=>s.party_id===p.party_id);
+    const pPaid=pSlips.filter(s=>s.payment_status==='paid').reduce((a,s)=>a+s.final_amount,0);
+    const pPend=pSlips.filter(s=>s.payment_status==='pending').reduce((a,s)=>a+s.final_amount,0);
+    const pDebt=pSlips.filter(s=>s.payment_status==='debt').reduce((a,s)=>a+s.final_amount,0);
+    const pQty=pSlips.reduce((a,s)=>a+s.quantity,0);
+    const pTotal=pSlips.reduce((a,s)=>a+s.final_amount,0);
+    const outstanding=pPend+pDebt;
+    return{p,pPaid,pPend,pDebt,pQty,pTotal,outstanding};
+  }).filter(x=>x.pTotal>0).sort((a,b)=>b.outstanding-a.outstanding);
+
+  if(!partyRows.length) return`<div id="dash-party-table"></div>`;
+  return`<div id="dash-party-table"><div class="card" style="margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="section-hdr" style="margin:0;border:0;padding:0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Party-wise Account Summary
+      </div>
+      <button class="btn btn-sm" onclick="nav('ledger')">Full Ledger →</button>
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Party</th><th>State</th><th>Total Sale</th><th>Qty (MT)</th><th>💚 Paid</th><th>🟡 Pending</th><th>🔴 Debt</th><th>Outstanding</th><th>Action</th></tr></thead>
+      <tbody>${partyRows.map(({p,pPaid,pPend,pDebt,pQty,pTotal,outstanding})=>`
+        <tr>
+          <td style="font-weight:700">${p.party_name}</td>
+          <td><span class="tag-chip">${p.state}</span></td>
+          <td style="font-weight:700;color:var(--accent)">₹${fmt(pTotal)}</td>
+          <td class="mono" style="font-size:11.5px">${(pQty/1000).toFixed(4)} MT</td>
+          <td class="tx-cr">₹${fmt(pPaid)}</td>
+          <td class="tx-pd">₹${fmt(pPend)}</td>
+          <td class="tx-dr">₹${fmt(pDebt)}</td>
+          <td style="font-weight:800;color:${outstanding>0?'var(--red)':'var(--green)'}">₹${fmt(outstanding)} ${outstanding>0?'🔺':'✅'}</td>
+          <td>
+            <button class="btn btn-sm btnwa" onclick="quickWA(${DB.slips.filter(s=>s.party_id===p.party_id).slice(-1)[0]?.slip_id})">WA</button>
+          </td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>
+  </div></div>`;
+}
+function renderRecentSlips(from,to){
+  const filtered=dateRangeFilter(DB.slips,from,to);
+  const recent=[...filtered].reverse().slice(0,10);
+  return`<div id="dash-recent"><div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div class="section-hdr" style="margin:0;border:0;padding:0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+        Recent Slips
+      </div>
+      <button class="btn btn-sm" onclick="nav('slips')">View All →</button>
+    </div>
+    ${recent.length===0?`<div class="empty"><div class="empty-icon">📄</div>No slips in this period</div>`:`<div class="tbl"><table>
+      <thead><tr><th>Slip #</th><th>Date</th><th>Party</th><th>Material</th><th>Qty (MT)</th><th>Amount</th><th>Payment</th><th>Share</th></tr></thead>
+      <tbody>${recent.map(s=>{
+        const p=DB.parties.find(x=>x.party_id===s.party_id)||{party_name:'—'};
+        const m=DB.materials.find(x=>x.id===s.material_id)||{material_name:'—'};
+        const ps=s.payment_status||'pending';
+        return`<tr>
+          <td class="mono" style="font-size:11px;font-weight:700">#${s.slip_id}</td>
+          <td style="font-size:11px;color:var(--text3)">${new Date(s.date).toLocaleDateString('en-IN')}</td>
+          <td style="font-weight:600">${p.party_name}</td>
+          <td><span class="badge bg">${m.material_name}</span></td>
+          <td class="mono" style="font-size:11px">${(s.quantity/1000).toFixed(4)} MT<div style="font-size:10px;color:var(--text3)">${s.quantity} T</div></td>
+          <td style="font-weight:700">₹${fmt(s.final_amount)}</td>
+          <td><span class="ps-pill ${payClass(ps)}">${payLabel(ps)}</span></td>
+          <td><button class="btn btn-sm btnwa" onclick="quickWA(${s.slip_id})">WA</button></td>
+        </tr>`;}).join('')}</tbody></table></div>`}
+  </div></div>`;
+}
+function renderDash(){
+  return`<div class="ph">
+    <div><div class="pt">Dashboard</div><div class="ps">${new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btnp" onclick="nav('slip')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Slip</button>
+      <button class="btn btna" onclick="nav('ledger')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Transaction</button>
+    </div>
+  </div>
+  <div style="margin-bottom:14px">${renderDateFilter('dash','dashFilterChanged')}</div>
+  ${renderDashStats(null,today())}
+  <div class="g2" style="margin-bottom:14px">
+    <div class="card">
+      <div class="section-hdr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Revenue — Last 7 Days
+      </div>
+      <div style="position:relative;height:150px"><canvas id="dash-chart" role="img" aria-label="7 day revenue"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="section-hdr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Live Stock Status
+      </div>
+      ${DB.materials.map(m=>{const rem=stockRemaining(m.id);const tot=m.stock_tons||0;const pct=tot>0?Math.min(100,Math.round(rem/tot*100)):0;const low=(m.min_stock||0)>0&&rem<=(m.min_stock||0);
+      return`<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+        <span style="font-weight:600">${m.material_name}${low?'<span style="color:var(--red);font-size:10px;margin-left:4px">⚠</span>':''}</span>
+        <span style="color:var(--text3)">${(rem/1000).toFixed(4)} / ${(tot/1000).toFixed(4)} MT</span>
+      </div><div class="stock-bar-wrap"><div class="stock-bar ${pct<20?'low':pct<50?'mid':''}" style="width:${pct}%"></div></div></div>`;}).join('')}
+    </div>
+  </div>
+  ${renderPartyTable(null,today())}
+  ${renderRecentSlips(null,today())}`;
+}
+function quickWA(id){if(!id) return;const s=DB.slips.find(x=>x.slip_id===id);if(!s) return;const p=DB.parties.find(x=>x.party_id===s.party_id)||{phone:''};shareWA(s,p.phone);}
+function initDashChart(from,to){
+  setTimeout(()=>{
+    const c=document.getElementById('dash-chart');if(!c||typeof Chart==='undefined') return;
+    const labels=[],data=[];
+    for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const ds=d.toISOString().split('T')[0];labels.push(d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric'}));data.push(DB.slips.filter(s=>s.date.startsWith(ds)).reduce((a,s)=>a+s.final_amount,0));}
+    if(chartInst.dash)try{chartInst.dash.destroy()}catch(e){}
+    chartInst.dash=new Chart(c,{type:'bar',data:{labels,datasets:[{label:'Revenue',data,backgroundColor:'#2E8C5A',borderRadius:5,hoverBackgroundColor:'#1A6B35'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'₹'+fmt(v),font:{size:10}},grid:{color:'rgba(0,0,0,0.04)'}},x:{ticks:{font:{size:10},maxRotation:0},grid:{display:false}}}}});
+  },80);
+}
+
+// ===== PAYMENT STATUS SELECTOR =====
+let selectedPayStatus='pending';
+function paySelector(current){
+  selectedPayStatus=current||'pending';
+  return`<div class="pay-selector" id="pay-sel">
+    <div class="pay-opt ${selectedPayStatus==='paid'?'sel-paid':''}" onclick="selPay('paid')">💚 Paid</div>
+    <div class="pay-opt ${selectedPayStatus==='pending'?'sel-pending':''}" onclick="selPay('pending')">🟡 Pending</div>
+    <div class="pay-opt ${selectedPayStatus==='debt'?'sel-debt':''}" onclick="selPay('debt')">🔴 Debt</div>
+  </div>`;
+}
+function selPay(v){
+  selectedPayStatus=v;
+  document.querySelectorAll('.pay-opt').forEach(el=>{el.className='pay-opt';});
+  const map={paid:1,pending:2,debt:3};
+  const sel=document.querySelector(`.pay-opt:nth-child(${map[v]})`);
+  if(sel)sel.className=`pay-opt sel-${v}`;
+  // Update live preview if on slip page
+  const qty=parseFloat(document.getElementById('sq')?.value||0)||0;
+  if(qty>0) updPrev(qty);
+}
+
+// ===== SLIP FORM =====
+let sc={qty:0,rate:0,gstPct:5,partyState:'',base:0,gstAmt:0,final:0,cgst:0,sgst:0,igst:0,isPunjab:false};
+function renderSlip(){
+  selectedPayStatus='pending';
+  return`<div class="ph"><div><div class="pt">Generate Vehicle Slip</div><div class="ps">M-Form Tax Invoice · Set payment status at time of generation</div></div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="section-hdr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        Vehicle & Party Details
+      </div>
+      <div class="g2">
+        <div class="fg-row"><label class="flbl">Vehicle Number <span class="req">*</span></label><input type="text" id="sv" placeholder="PB-10-AB-1234" oninput="this.value=this.value.toUpperCase();updSC()"></div>
+        <div class="fg-row"><label class="flbl">Driver Name</label><input type="text" id="sd" placeholder="Optional"></div>
+      </div>
+      <div class="fg-row"><label class="flbl">Party <span class="req">*</span></label>
+        <select id="sp" onchange="onSP()"><option value="">— Select Party —</option>${DB.parties.map(p=>`<option value="${p.party_id}">${p.party_name} (${p.state})</option>`).join('')}</select>
+        ${DB.parties.length===0?'<div class="field-hint" style="color:var(--amber)">⚠ No parties added yet. <span style="cursor:pointer;text-decoration:underline" onclick="nav(\'parties\')">Add a party →</span></div>':''}
+      </div>
+      <div class="fg-row"><label class="flbl">GST Jurisdiction</label><input id="sst" readonly placeholder="Auto-filled from party"><div id="gst-type-tag" style="margin-top:4px"></div></div>
+      <div class="divider"></div>
+      <div class="section-hdr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+        Material & Pricing
+      </div>
+      <div class="fg-row"><label class="flbl">Material <span class="req">*</span></label>
+        <select id="sm" onchange="onSM()"><option value="">— Select Material —</option>${DB.materials.map(m=>`<option value="${m.id}">${m.material_name} — ₹${m.rate}/T (Avail: ${fmt2(stockRemaining(m.id))}T)</option>`).join('')}</select>
+      </div>
+      <div class="g2">
+        <div class="fg-row"><label class="flbl">Selling Rate (₹/Ton) <span class="req">*</span></label><input type="number" id="sr" min="0" step="0.01" placeholder="Enter rate per ton" oninput="onRateChange()"></div>
+        <div class="fg-row"><label class="flbl">GST Rate</label><input id="sg" readonly placeholder="Auto"></div>
+      </div>
+      <div id="rate-warn"></div>
+      <div class="fg-row"><label class="flbl">Quantity (Tons) <span class="req">*</span></label><input type="number" id="sq" min="0" step="0.001" placeholder="0.000" oninput="updSC()"></div>
+      <div id="stock-warn"></div>
+      <div id="scbox"></div>
+      <div class="divider"></div>
+      <div class="section-hdr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        Payment Status <span class="req">*</span>
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Select how this sale is being settled right now</div>
+      ${paySelector('pending')}
+      <div style="margin-top:10px;padding:8px 12px;background:var(--surface2);border-radius:var(--r);font-size:11px;color:var(--text3);line-height:1.7">
+        <strong style="color:var(--green)">Paid</strong> = Cash/transfer received immediately &nbsp;&nbsp;
+        <strong style="color:var(--amber)">Pending</strong> = Invoice raised, payment expected &nbsp;&nbsp;
+        <strong style="color:var(--red)">Debt</strong> = Supplied on credit, no commitment date
+      </div>
+      <button class="btn btnp" style="width:100%;padding:11px;margin-top:16px;font-size:14px" onclick="subSlip()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        Generate Slip
+      </button>
+      <div id="smsg"></div>
+    </div>
+    <div id="sprev"></div>
+  </div>`;
+}
+function onSP(){
+  const pid=document.getElementById('sp').value;
+  const party=DB.parties.find(p=>p.party_id==pid);
+  document.getElementById('sst').value=party?party.state:'';
+  sc.partyState=party?party.state:'';
+  const tag=document.getElementById('gst-type-tag');
+  if(tag&&party) tag.innerHTML=`<span class="badge ${gstTypeBadge(party.state)}">${gstTypeLabel(party.state)}</span>`;
+  else if(tag) tag.innerHTML='';
+  updSC();
+}
+function onSM(){
+  const mid=document.getElementById('sm').value;const mat=DB.materials.find(m=>m.id==mid);
+  if(mat){
+    document.getElementById('sr').value=mat.rate||'';
+    document.getElementById('sg').value=mat.gst_percent+'%';
+    sc.rate=mat.rate;sc.gstPct=mat.gst_percent;
+    const rw=document.getElementById('rate-warn');
+    if(rw) rw.innerHTML=(!mat.rate||mat.rate===0)?`<div class="alert alert-warning">⚠ Rate is ₹0 — please enter selling rate above before generating slip.</div>`:'';
+  }
+  updSC();
+}
+function onRateChange(){
+  const rate=parseFloat(document.getElementById('sr')?.value)||0;sc.rate=rate;
+  const rw=document.getElementById('rate-warn');
+  if(rw) rw.innerHTML=rate===0?`<div class="alert alert-warning">⚠ Rate is ₹0 — amount will be ₹0.</div>`:'';
+  updSC();
+}
+function updSC(){
+  const qty=parseFloat(document.getElementById('sq')?.value||0)||0;sc.qty=qty;
+  const mid=document.getElementById('sm')?.value;const mat=DB.materials.find(m=>m.id==mid);
+  const warn=document.getElementById('stock-warn');
+  if(warn&&mat&&qty>0){
+    const rem=stockRemaining(mat.id);
+    if(qty>rem) warn.innerHTML=`<div class="alert alert-warning">⚠ Qty exceeds available stock (${fmt2(rem)} T). You can still proceed.</div>`;
+    else warn.innerHTML=`<div class="alert alert-success">✓ Stock available — ${fmt2(rem)} T remaining</div>`;
+  } else if(warn) warn.innerHTML='';
+  const currentRate=parseFloat(document.getElementById('sr')?.value)||0;sc.rate=currentRate;
+  if(qty>0&&sc.rate>0&&sc.partyState){
+    const r=calcGST(qty,sc.rate,sc.gstPct,sc.partyState);Object.assign(sc,r);
+    const b=document.getElementById('scbox');
+    if(b) b.innerHTML=`<div class="calc-box" style="margin-top:10px">
+      <div class="cr"><span style="color:var(--text2)">Taxable (${qty}T × ₹${sc.rate})</span><span style="font-weight:700">₹${fmt2(r.base)}</span></div>
+      ${r.isPunjab?`<div class="cr" style="color:var(--text3)"><span>CGST @ ${sc.gstPct/2}%</span><span>₹${r.cgst.toFixed(2)}</span></div><div class="cr" style="color:var(--text3)"><span>SGST @ ${sc.gstPct/2}%</span><span>₹${r.sgst.toFixed(2)}</span></div>`:
+      `<div class="cr" style="color:var(--text3)"><span>IGST @ ${sc.gstPct}%</span><span>₹${r.igst.toFixed(2)}</span></div>`}
+      <div class="cr tot"><span>Total Payable</span><span>₹${fmt2(r.final)}</span></div>
+      <div style="font-size:10.5px;color:var(--accent3);margin-top:4px;font-weight:600">${r.isPunjab?'🏠 Intra-State — CGST + SGST applicable':'🚚 Inter-State — IGST applicable'}</div>
+    </div>`;
+    updPrev(qty);
+  } else {const b=document.getElementById('scbox');if(b)b.innerHTML='';const sp=document.getElementById('sprev');if(sp)sp.innerHTML='';}
+}
+function updPrev(qty){
+  const vehicle=document.getElementById('sv')?.value||'—';
+  const pid=document.getElementById('sp')?.value;
+  const party=DB.parties.find(p=>p.party_id==pid)||{party_name:'—',state:'—'};
+  const mid=document.getElementById('sm')?.value;
+  const mat=DB.materials.find(m=>m.id==mid)||{material_name:'—'};
+  const sp=document.getElementById('sprev');if(!sp) return;
+  sp.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Live Preview</div>
+  <div class="inv-doc">
+    <div class="inv-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div style="font-weight:800;font-size:15px">${DB.bizInfo.name}</div><div style="font-size:10px;opacity:0.6;margin-top:2px;font-family:'JetBrains Mono',monospace">${DB.bizInfo.gstin}</div></div>
+        <div style="background:rgba(255,255,255,0.15);padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700">PREVIEW</div>
+      </div>
+    </div>
+    <div style="padding:16px">
+      ${[['Vehicle No.',vehicle],['Party',party.party_name],['State',party.state],['Material',mat.material_name],['Quantity',qty+' Ton'],['Rate per Ton','₹'+sc.rate],['Taxable Amt','₹'+sc.base.toFixed(2)],[sc.isPunjab?'CGST+SGST':'IGST','₹'+sc.gstAmt.toFixed(2)]].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border);font-size:12px"><span style="color:var(--text3)">${l}</span><span style="font-weight:600">${v}</span></div>`).join('')}
+      <div style="background:var(--accent);color:#fff;border-radius:var(--r);padding:12px 14px;margin-top:12px;display:flex;justify-content:space-between;font-weight:800;font-size:16px"><span>Total Payable</span><span>₹${fmt2(sc.final)}</span></div>
+      <div style="margin-top:10px;text-align:center">
+        <span class="ps-pill ps-${selectedPayStatus}">${payLabel(selectedPayStatus)}</span>
+      </div>
+    </div>
+  </div>`;
+}
+function subSlip(){
+  const vehicle=document.getElementById('sv')?.value.trim();
+  const driver=document.getElementById('sd')?.value.trim();
+  const pid=document.getElementById('sp')?.value;
+  const mid=document.getElementById('sm')?.value;
+  const qty=parseFloat(document.getElementById('sq')?.value)||0;
+  const enteredRate=parseFloat(document.getElementById('sr')?.value)||0;
+  const msg=document.getElementById('smsg');
+  if(!vehicle||!pid||!mid||qty<=0){msg.innerHTML=`<div class="alert alert-error" style="margin-top:8px">Please fill: Vehicle Number, Party, Material and Quantity.</div>`;return;}
+  if(enteredRate<=0){msg.innerHTML=`<div class="alert alert-warning" style="margin-top:8px">⚠ Rate is ₹0 — enter the selling rate per tonne before generating.</div>`;return;}
+  const party=DB.parties.find(p=>p.party_id==pid);
+  const mat=DB.materials.find(m=>m.id==mid);
+  const g=calcGST(qty,enteredRate,mat.gst_percent,party.state);
+  DB.counters.slip++;
+  const slip={slip_id:DB.counters.slip,vehicle_number:vehicle.toUpperCase(),driver_name:driver||'',party_id:parseInt(pid),material_id:parseInt(mid),quantity:qty,rate:enteredRate,gst_percent:mat.gst_percent,base_amount:g.base,gst_amount:g.gstAmt,cgst:g.cgst,sgst:g.sgst,igst:g.igst,final_amount:g.final,party_state:party.state,date:new Date().toISOString(),invoiced:false,payment_status:selectedPayStatus};
+  DB.slips.push(slip);
+  DB.counters.ledger++;
+  DB.ledger.push({ledger_id:DB.counters.ledger,party_id:parseInt(pid),type:'credit',amount:g.final,note:`Slip #${slip.slip_id} — ${mat.material_name} ${qty}T [${payLabel(selectedPayStatus)}]`,date:new Date().toISOString(),slip_id:slip.slip_id,auto:true,payment_status:selectedPayStatus});
+  if(selectedPayStatus==='paid'){
+    DB.counters.ledger++;
+    DB.ledger.push({ledger_id:DB.counters.ledger,party_id:parseInt(pid),type:'debit',amount:g.final,note:`Payment received — Slip #${slip.slip_id}`,date:new Date().toISOString(),auto:true,payment_status:'paid'});
+  }
+  saveDB();
+  toast(`Slip #${slip.slip_id} generated for ${party.party_name}!`,'success');
+  showSlipResult(slip);
+}
+function showSlipResult(slip){
+  const party=DB.parties.find(p=>p.party_id===slip.party_id)||{party_name:'—',state:'—'};
+  const mat=DB.materials.find(m=>m.id===slip.material_id)||{material_name:'—',hsn_code:'—'};
+  const ip=slip.party_state==='Punjab';
+  const ps=slip.payment_status||'pending';
+  document.getElementById('mc').innerHTML=`
+  <div class="ph"><div><div class="pt">Slip #${slip.slip_id} Generated</div><div class="ps">${new Date(slip.date).toLocaleString('en-IN')}</div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" onclick="nav('slip')">+ New Slip</button>
+      <button class="btn btnb" onclick="goInvSlip(${slip.slip_id})">Generate Invoice</button>
+      <button class="btn btnp" onclick="window.print()">🖨 Print</button>
+    </div>
+  </div>
+  <div class="alert alert-success" style="margin-bottom:14px">
+    <span>✓ Slip #${slip.slip_id} created for <strong>${party.party_name}</strong></span>
+    <span class="ps-pill ${payClass(ps)}" style="margin-left:auto">${payLabel(ps)}</span>
+  </div>
+  <div class="g2">
+    <div class="inv-doc">
+      <div class="inv-header">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div style="font-size:16px;font-weight:800">${DB.bizInfo.name}</div><div style="font-size:10px;opacity:0.6;margin-top:2px;font-family:'JetBrains Mono',monospace">${DB.bizInfo.gstin} · ${DB.bizInfo.address}</div></div>
+          <div style="text-align:right"><div style="font-size:13px;font-weight:800">VEHICLE SLIP</div><div class="mono" style="font-size:11px;opacity:0.7">#${slip.slip_id}</div></div>
+        </div>
+      </div>
+      <div style="padding:16px">
+        ${[['Vehicle No.',slip.vehicle_number],slip.driver_name?['Driver',slip.driver_name]:null,['Bill To',party.party_name],['State / GST',party.state+' — '+(ip?'CGST+SGST':'IGST')],['Material',mat.material_name],['HSN Code',mat.hsn_code],['Quantity',slip.quantity+' Ton'],['Rate per Ton','₹'+slip.rate],['Taxable Amount','₹'+slip.base_amount.toFixed(2)],ip?['CGST '+slip.gst_percent/2+'%','₹'+slip.cgst.toFixed(2)]:null,ip?['SGST '+slip.gst_percent/2+'%','₹'+slip.sgst.toFixed(2)]:null,!ip?['IGST '+slip.gst_percent+'%','₹'+slip.igst.toFixed(2)]:null].filter(Boolean).map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dotted var(--border);font-size:12.5px"><span style="color:var(--text3)">${l}</span><span style="font-weight:600">${v}</span></div>`).join('')}
+        <div style="background:var(--accent);color:#fff;border-radius:var(--r);padding:12px 16px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:16px"><span>Total Payable</span><span>₹${fmt2(slip.final_amount)}</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dotted var(--border)">
+          <span style="font-size:11px;color:var(--text3)">Payment Status</span>
+          <span class="ps-pill ${payClass(ps)}">${payLabel(ps)}</span>
+        </div>
+        <div style="text-align:center;font-size:10px;color:var(--text3);margin-top:14px;padding-top:10px;border-top:1px dotted var(--border)">Authorized Signatory &nbsp;·&nbsp; Computer Generated Invoice</div>
+      </div>
+    </div>
+    <div><div id="slip-share-box"></div></div>
+  </div>`;
+  sharePanel(slip,'slip-share-box');
+}
+
+// ===== INVOICE FORM =====
+function renderInvForm(){
+  const uninv=DB.slips.filter(s=>!s.invoiced);
+  selectedPayStatus='pending';
+  return`<div class="ph"><div><div class="pt">Generate M-Form Invoice</div><div class="ps">Convert a vehicle slip into a formal tax invoice</div></div></div>
+  <div class="g2">
+    <div class="card">
+      <div class="section-hdr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+        Select Slip to Invoice
+      </div>
+      <div class="fg-row"><label class="flbl">Vehicle Slip <span class="req">*</span></label>
+        <select id="isl" onchange="onInvChange()"><option value="">— Select an uninvoiced slip —</option>
+          ${uninv.map(s=>{const p=DB.parties.find(x=>x.party_id===s.party_id)||{party_name:'?'};const m=DB.materials.find(x=>x.id===s.material_id)||{material_name:'?'};const ps=s.payment_status||'pending';
+          return`<option value="${s.slip_id}">#${s.slip_id} · ${p.party_name} · ${m.material_name} · ${s.quantity}T · ${payLabel(ps)}</option>`;}).join('')}
+        </select>
+        ${uninv.length===0?`<div class="alert alert-warning" style="margin-top:6px">All slips have been invoiced. Generate a new slip first.</div>`:''}
+      </div>
+      <div id="idet"></div>
+      <div class="divider"></div>
+      <div class="section-hdr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        Update Payment Status
+      </div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:8px">Override the slip's payment status for this invoice</div>
+      ${paySelector('pending')}
+      <button class="btn btnp" style="width:100%;padding:11px;margin-top:16px;font-size:14px" onclick="subInvoice()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        Generate Invoice
+      </button>
+      <div id="imsg"></div>
+    </div>
+    <div id="iprev"></div>
+  </div>`;
+}
+function onInvChange(){
+  const sid=document.getElementById('isl')?.value;if(!sid) return;
+  const slip=DB.slips.find(s=>s.slip_id==sid);if(!slip) return;
+  selPay(slip.payment_status||'pending');
+  const party=DB.parties.find(p=>p.party_id===slip.party_id)||{party_name:'?',state:'?',phone:''};
+  const mat=DB.materials.find(m=>m.id===slip.material_id)||{material_name:'?',hsn_code:'?'};
+  const ip=slip.party_state==='Punjab';const ps=slip.payment_status||'pending';
+  document.getElementById('idet').innerHTML=`<div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-top:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-weight:700;font-size:13px">Slip #${slip.slip_id} Details</span>
+      <span class="ps-pill ${payClass(ps)}">${payLabel(ps)}</span>
+    </div>
+    ${[['Party',party.party_name],['State',party.state],['Material',mat.material_name],['Vehicle',slip.vehicle_number],['Qty & Rate',slip.quantity+'T @ ₹'+slip.rate+'/T'],['GST Type',ip?'CGST+SGST (Intra-State)':'IGST (Inter-State)']].map(([l,v])=>`<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:12.5px"><span style="color:var(--text3)">${l}</span><span style="font-weight:600">${v}</span></div>`).join('')}
+    <div style="display:flex;justify-content:space-between;padding:8px 0 0;border-top:1px solid var(--border);margin-top:6px;font-size:15px;font-weight:800;color:var(--accent)"><span>Invoice Total</span><span>₹${fmt2(slip.final_amount)}</span></div>
+  </div>`;
+  renderInvPrev(slip,party,mat);
+}
+function renderInvPrev(slip,party,mat){
+  const ip=slip.party_state==='Punjab';const pv=document.getElementById('iprev');if(!pv) return;
+  pv.innerHTML=`<div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Invoice Preview</div>
+  <div class="inv-doc">
+    <div class="inv-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div><div style="font-size:15px;font-weight:800">${DB.bizInfo.name}</div><div style="font-size:10px;opacity:0.6;margin-top:3px;font-family:'JetBrains Mono',monospace">${DB.bizInfo.gstin}</div></div>
+        <div style="text-align:right"><div style="font-size:13px;font-weight:800">TAX INVOICE</div><div style="font-size:10px;opacity:0.7">(M-Form)</div></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:10px;font-size:11px;opacity:0.8;flex-wrap:wrap">
+        <span>Slip: #${slip.slip_id}</span>
+        <span>${ip?'Intra-State':'Inter-State'}</span>
+        <span>Draft</span>
+      </div>
+    </div>
+    <div style="padding:14px 16px">
+      <div class="g2" style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+        <div><div style="font-size:10px;font-weight:700;color:var(--text3);margin-bottom:3px">BILL FROM</div><div style="font-weight:700">${DB.bizInfo.name}</div><div style="font-size:11px;color:var(--text3)">${DB.bizInfo.address}</div></div>
+        <div><div style="font-size:10px;font-weight:700;color:var(--text3);margin-bottom:3px">BILL TO</div><div style="font-weight:700">${party.party_name}</div><div style="font-size:11px;color:var(--text3)">${party.state}</div></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end"><div style="min-width:220px">
+        <div class="cr" style="border-bottom:1px solid var(--border);padding-bottom:4px;margin-bottom:4px"><span style="color:var(--text2)">Taxable Amount</span><span>₹${slip.base_amount.toFixed(2)}</span></div>
+        ${ip?`<div class="cr" style="color:var(--text3)"><span>CGST ${slip.gst_percent/2}%</span><span>₹${slip.cgst.toFixed(2)}</span></div><div class="cr" style="color:var(--text3);border-bottom:1px solid var(--border);padding-bottom:4px"><span>SGST ${slip.gst_percent/2}%</span><span>₹${slip.sgst.toFixed(2)}</span></div>`:
+        `<div class="cr" style="color:var(--text3);border-bottom:1px solid var(--border);padding-bottom:4px"><span>IGST ${slip.gst_percent}%</span><span>₹${slip.igst.toFixed(2)}</span></div>`}
+        <div class="cr tot"><span>Grand Total</span><span>₹${fmt2(slip.final_amount)}</span></div>
+      </div></div>
+    </div>
+  </div>`;
+}
+function subInvoice(){
+  const sid=document.getElementById('isl')?.value;const msg=document.getElementById('imsg');
+  if(!sid){msg.innerHTML='<div class="alert alert-error" style="margin-top:8px">Please select a slip.</div>';return;}
+  const slip=DB.slips.find(s=>s.slip_id==sid);if(!slip) return;
+  slip.payment_status=selectedPayStatus;
+  DB.counters.invoice++;
+  const inv={invoice_id:DB.counters.invoice,slip_id:slip.slip_id,party_id:slip.party_id,material_id:slip.material_id,base_amount:slip.base_amount,gst_amount:slip.gst_amount,cgst:slip.cgst,sgst:slip.sgst,igst:slip.igst,final_amount:slip.final_amount,gst_percent:slip.gst_percent,quantity:slip.quantity,rate:slip.rate,party_state:slip.party_state,vehicle_number:slip.vehicle_number,driver_name:slip.driver_name||'',date:new Date().toISOString(),payment_status:selectedPayStatus};
+  DB.invoices.push(inv);slip.invoiced=true;
+  DB.counters.ledger++;
+  DB.ledger.push({ledger_id:DB.counters.ledger,party_id:slip.party_id,type:'credit',amount:slip.final_amount,note:`Invoice INV-${inv.invoice_id} — Slip #${slip.slip_id} [${payLabel(selectedPayStatus)}]`,date:new Date().toISOString(),auto:true,payment_status:selectedPayStatus});
+  if(selectedPayStatus==='paid'){
+    DB.counters.ledger++;
+    DB.ledger.push({ledger_id:DB.counters.ledger,party_id:slip.party_id,type:'debit',amount:slip.final_amount,note:`Payment received — INV-${inv.invoice_id}`,date:new Date().toISOString(),auto:true,payment_status:'paid'});
+  }
+  saveDB();
+  toast(`Invoice INV-${inv.invoice_id} generated!`,'success');
+  showInvResult(inv);
+}
+function showInvResult(inv){
+  const party=DB.parties.find(p=>p.party_id===inv.party_id)||{party_name:'—',state:'—',phone:''};
+  const mat=DB.materials.find(m=>m.id===inv.material_id)||{material_name:'—',hsn_code:'—'};
+  const ip=inv.party_state==='Punjab';const ps=inv.payment_status||'pending';
+  document.getElementById('mc').innerHTML=`
+  <div class="ph"><div><div class="pt">Invoice INV-${inv.invoice_id}</div><div class="ps">${new Date(inv.date).toLocaleString('en-IN')}</div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" onclick="nav('invoices')">All Invoices</button>
+      <button class="btn btnp" onclick="window.print()">🖨 Print</button>
+    </div>
+  </div>
+  <div class="alert alert-success" style="margin-bottom:14px">
+    <span>✓ Invoice INV-${inv.invoice_id} generated for <strong>${party.party_name}</strong></span>
+    <span class="ps-pill ${payClass(ps)}" style="margin-left:auto">${payLabel(ps)}</span>
+  </div>
+  <div class="g2">
+    <div class="inv-doc">
+      <div class="inv-header">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div style="font-size:16px;font-weight:800">${DB.bizInfo.name}</div><div style="font-size:10px;opacity:0.6;margin-top:2px;font-family:'JetBrains Mono',monospace">${DB.bizInfo.address} | ${DB.bizInfo.gstin}</div></div>
+          <div style="text-align:right"><div style="font-size:13px;font-weight:800">TAX INVOICE</div><div style="font-size:10px;opacity:0.7">(M-Form)</div></div>
+        </div>
+        <div style="display:flex;gap:14px;margin-top:10px;font-size:11px;opacity:0.8;flex-wrap:wrap">
+          <span>No: <strong>INV-${inv.invoice_id}</strong></span>
+          <span>Date: ${new Date(inv.date).toLocaleDateString('en-IN')}</span>
+          <span>Slip: #${inv.slip_id}</span>
+          <span>${ip?'Intra-State':'Inter-State'}</span>
+        </div>
+      </div>
+      <div style="padding:16px 18px">
+        <div class="g2" style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+          <div><div style="font-size:10px;font-weight:700;color:var(--text3);margin-bottom:3px">BILL FROM</div><div style="font-weight:700;font-size:14px">${DB.bizInfo.name}</div><div style="font-size:11px;color:var(--text3)">${DB.bizInfo.address}</div></div>
+          <div><div style="font-size:10px;font-weight:700;color:var(--text3);margin-bottom:3px">BILL TO</div><div style="font-weight:700;font-size:14px">${party.party_name}</div><div style="font-size:11px;color:var(--text3)">${party.state} | ${party.phone||'—'}</div></div>
+        </div>
+        <div class="tbl"><table><thead><tr><th>Material</th><th>HSN</th><th>Qty</th><th>Rate/T</th><th>Taxable</th>${ip?'<th>CGST</th><th>SGST</th>':'<th>IGST</th>'}<th>Total</th></tr></thead>
+        <tbody><tr><td style="font-weight:600">${mat.material_name}</td><td class="mono">${mat.hsn_code}</td><td>${inv.quantity} T</td><td>₹${inv.rate}</td><td>₹${inv.base_amount.toFixed(2)}</td>
+        ${ip?`<td>₹${inv.cgst.toFixed(2)}</td><td>₹${inv.sgst.toFixed(2)}</td>`:`<td>₹${inv.igst.toFixed(2)}</td>`}
+        <td style="font-weight:800">₹${fmt2(inv.final_amount)}</td></tr></tbody></table></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px"><div style="min-width:240px">
+          <div class="cr" style="color:var(--text2);border-bottom:1px solid var(--border);padding-bottom:4px"><span>Taxable Amount</span><span>₹${inv.base_amount.toFixed(2)}</span></div>
+          ${ip?`<div class="cr" style="color:var(--text3)"><span>CGST ${inv.gst_percent/2}%</span><span>₹${inv.cgst.toFixed(2)}</span></div><div class="cr" style="color:var(--text3);border-bottom:1px solid var(--border);padding-bottom:4px"><span>SGST ${inv.gst_percent/2}%</span><span>₹${inv.sgst.toFixed(2)}</span></div>`:
+          `<div class="cr" style="color:var(--text3);border-bottom:1px solid var(--border);padding-bottom:4px"><span>IGST ${inv.gst_percent}%</span><span>₹${inv.igst.toFixed(2)}</span></div>`}
+          <div class="cr tot"><span>Grand Total</span><span>₹${fmt2(inv.final_amount)}</span></div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:8px;border-top:1px solid var(--border)"><span style="font-size:12px;color:var(--text3)">Payment Status</span><span class="ps-pill ${payClass(ps)}">${payLabel(ps)}</span></div>
+        </div></div>
+        <div style="display:flex;justify-content:space-between;margin-top:14px;padding-top:10px;border-top:1px solid var(--border);font-size:11px;color:var(--text3)">
+          <span>Vehicle: ${inv.vehicle_number}${inv.driver_name?' · Driver: '+inv.driver_name:''}</span>
+          <span>Computer Generated Invoice</span>
+        </div>
+      </div>
+    </div>
+    <div><div id="inv-share-box"></div></div>
+  </div>`;
+  sharePanel(inv,'inv-share-box');
+}
+function goInvSlip(id){nav('invoice');setTimeout(()=>{const s=document.getElementById('isl');if(s){s.value=id;onInvChange();}},80);}
+
+// ===== ALL SLIPS =====
+let slipsSearch='',slipsPayFilter='all',slipsMatFilter='all';
+function slipsFilterChanged(){
+  const{from,to}=getDFRange('slips');
+  slipsSearch=document.getElementById('slips-search')?.value.toLowerCase()||'';
+  slipsPayFilter=document.getElementById('slips-pay-filter')?.value||'all';
+  slipsMatFilter=document.getElementById('slips-mat-filter')?.value||'all';
+  const tbody=document.getElementById('slips-tbody');
+  const stats=document.getElementById('slips-stats');
+  let filtered=dateRangeFilter(DB.slips,from,to);
+  if(slipsPayFilter!=='all') filtered=filtered.filter(s=>s.payment_status===slipsPayFilter);
+  if(slipsMatFilter!=='all') filtered=filtered.filter(s=>s.material_id===parseInt(slipsMatFilter));
+  if(slipsSearch) filtered=filtered.filter(s=>{
+    const p=DB.parties.find(x=>x.party_id===s.party_id)||{party_name:''};
+    return s.vehicle_number.toLowerCase().includes(slipsSearch)||p.party_name.toLowerCase().includes(slipsSearch)||String(s.slip_id).includes(slipsSearch);
+  });
+  if(stats) stats.outerHTML=renderSlipsStats(filtered);
+  if(tbody) tbody.innerHTML=renderSlipsRows([...filtered].reverse());
+}
+function renderSlipsStats(filtered){
+  const paidTotal=filtered.filter(s=>s.payment_status==='paid').reduce((a,s)=>a+s.final_amount,0);
+  const pendTotal=filtered.filter(s=>s.payment_status==='pending').reduce((a,s)=>a+s.final_amount,0);
+  const debtTotal=filtered.filter(s=>s.payment_status==='debt').reduce((a,s)=>a+s.final_amount,0);
+  return`<div id="slips-stats" class="g3" style="margin-bottom:14px">
+    <div class="stat stat-green"><div class="slbl">💚 Paid</div><div class="sval-sm tx-cr">₹${fmt(paidTotal)}</div><div class="sval-sub">${filtered.filter(s=>s.payment_status==='paid').length} slips</div></div>
+    <div class="stat stat-amber"><div class="slbl">🟡 Pending</div><div class="sval-sm tx-pd">₹${fmt(pendTotal)}</div><div class="sval-sub">${filtered.filter(s=>s.payment_status==='pending').length} slips</div></div>
+    <div class="stat stat-red"><div class="slbl">🔴 Debt</div><div class="sval-sm tx-dr">₹${fmt(debtTotal)}</div><div class="sval-sub">${filtered.filter(s=>s.payment_status==='debt').length} slips</div></div>
+  </div>`;
+}
+function renderSlipsRows(rows){
+  if(!rows.length) return`<tr><td colspan="11"><div class="empty"><div class="empty-icon">🔍</div>No slips found for selected filters</div></td></tr>`;
+  return rows.map(s=>{
+    const p=DB.parties.find(x=>x.party_id===s.party_id)||{party_name:'—'};
+    const m=DB.materials.find(x=>x.id===s.material_id)||{material_name:'—'};
+    const ps=s.payment_status||'pending';
+    return`<tr>
+      <td class="mono" style="font-size:11px;font-weight:700">#${s.slip_id}</td>
+      <td style="font-size:11px;color:var(--text3)">${new Date(s.date).toLocaleDateString('en-IN')}</td>
+      <td class="mono" style="font-size:11px">${s.vehicle_number}</td>
+      <td style="font-weight:600">${p.party_name}</td>
+      <td><span class="badge bg">${m.material_name}</span></td>
+      <td class="mono" style="font-size:11px">${(s.quantity/1000).toFixed(4)} MT<div style="font-size:10px;color:var(--text3)">${s.quantity} T</div></td>
+      <td style="font-weight:700">₹${fmt(s.final_amount)}</td>
+      <td><span class="ps-pill ${payClass(ps)}">${payLabel(ps)}</span></td>
+      <td><span class="badge ${s.invoiced?'bb':'ba'}">${s.invoiced?'Invoiced':'Not Invoiced'}</span></td>
+      <td><button class="btn btn-sm btnwa" onclick="shareSlipToggle(${s.slip_id})">Share</button></td>
+      <td>
+        <select onchange="changePayStatus(${s.slip_id},this.value)" style="font-size:11px;padding:4px 6px;width:90px">
+          <option value="paid" ${ps==='paid'?'selected':''}>💚 Paid</option>
+          <option value="pending" ${ps==='pending'?'selected':''}>🟡 Pending</option>
+          <option value="debt" ${ps==='debt'?'selected':''}>🔴 Debt</option>
+        </select>
+      </td>
+    </tr>
+    <tr id="sr-${s.slip_id}" style="display:none"><td colspan="11" style="padding:0 12px 12px"><div id="si-${s.slip_id}"></div></td></tr>`;
+  }).join('');
+}
+function renderSlips(){
+  return`<div class="ph"><div><div class="pt">All Slips</div><div class="ps">${DB.slips.length} total records</div></div><button class="btn btnp" onclick="nav('slip')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New Slip</button></div>
+  ${renderSlipsStats(DB.slips)}
+  <div style="margin-bottom:12px">${renderDateFilter('slips','slipsFilterChanged')}</div>
+  <div class="filter-bar">
+    <div class="search-wrap" style="flex:1;min-width:180px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="slips-search" placeholder="Search by slip#, vehicle, party..." oninput="slipsFilterChanged()">
+    </div>
+    <select id="slips-pay-filter" onchange="slipsFilterChanged()" style="width:130px">
+      <option value="all">All Payments</option>
+      <option value="paid">💚 Paid</option>
+      <option value="pending">🟡 Pending</option>
+      <option value="debt">🔴 Debt</option>
+    </select>
+    <select id="slips-mat-filter" onchange="slipsFilterChanged()" style="width:140px">
+      <option value="all">All Materials</option>
+      ${DB.materials.map(m=>`<option value="${m.id}">${m.material_name}</option>`).join('')}
+    </select>
+  </div>
+  <div class="card">
+    ${DB.slips.length===0?`<div class="empty"><div class="empty-icon">📄</div>No slips yet. Generate your first slip!</div>`:`<div class="tbl"><table>
+      <thead><tr><th>Slip #</th><th>Date</th><th>Vehicle</th><th>Party</th><th>Material</th><th>Quantity</th><th>Total</th><th>Payment</th><th>Invoice</th><th>Share</th><th>Change Status</th></tr></thead>
+      <tbody id="slips-tbody">${renderSlipsRows([...DB.slips].reverse())}</tbody></table></div>`}
+  </div>`;
+}
+function shareSlipToggle(id){
+  const row=document.getElementById('sr-'+id);if(!row) return;
+  if(row.style.display==='none'){row.style.display='';const s=DB.slips.find(x=>x.slip_id===id);if(s) sharePanel(s,'si-'+id);}
+  else row.style.display='none';
+}
+function changePayStatus(slipId,newStatus){
+  const slip=DB.slips.find(s=>s.slip_id===slipId);if(!slip) return;
+  const old=slip.payment_status;
+  slip.payment_status=newStatus;
+  if(newStatus==='paid'&&old!=='paid'){
+    DB.counters.ledger++;
+    DB.ledger.push({ledger_id:DB.counters.ledger,party_id:slip.party_id,type:'debit',amount:slip.final_amount,note:`Payment received — Slip #${slip.slip_id} (status updated)`,date:new Date().toISOString(),auto:true,payment_status:'paid'});
+  }
+  saveDB();toast(`Slip #${slipId} status → ${payLabel(newStatus)}`,'success');render();
+}
+
+// ===== ALL INVOICES =====
+let invSearch='',invPayFilter='all';
+function invFilterChanged(){
+  const{from,to}=getDFRange('inv');
+  invSearch=document.getElementById('inv-search')?.value.toLowerCase()||'';
+  invPayFilter=document.getElementById('inv-pay-filter')?.value||'all';
+  let filtered=dateRangeFilter(DB.invoices,from,to);
+  if(invPayFilter!=='all') filtered=filtered.filter(i=>i.payment_status===invPayFilter);
+  if(invSearch) filtered=filtered.filter(i=>{
+    const p=DB.parties.find(x=>x.party_id===i.party_id)||{party_name:''};
+    return p.party_name.toLowerCase().includes(invSearch)||String(i.invoice_id).includes(invSearch)||i.vehicle_number.toLowerCase().includes(invSearch);
+  });
+  const tbody=document.getElementById('inv-tbody');
+  const stats=document.getElementById('inv-stats');
+  if(stats) stats.outerHTML=renderInvStats(filtered);
+  if(tbody) tbody.innerHTML=renderInvRows([...filtered].reverse());
+}
+function renderInvStats(filtered){
+  const total=filtered.reduce((a,i)=>a+i.final_amount,0);
+  const paid=filtered.filter(i=>i.payment_status==='paid').reduce((a,i)=>a+i.final_amount,0);
+  const pending=filtered.filter(i=>i.payment_status==='pending').reduce((a,i)=>a+i.final_amount,0);
+  return`<div id="inv-stats" class="g3" style="margin-bottom:14px">
+    <div class="stat stat-accent"><div class="slbl">Total Invoiced</div><div class="sval-sm" style="color:var(--accent)">₹${fmt(total)}</div><div class="sval-sub">${filtered.length} invoices</div></div>
+    <div class="stat stat-green"><div class="slbl">💚 Paid</div><div class="sval-sm tx-cr">₹${fmt(paid)}</div></div>
+    <div class="stat stat-amber"><div class="slbl">🟡 Pending</div><div class="sval-sm tx-pd">₹${fmt(pending)}</div></div>
+  </div>`;
+}
+function renderInvRows(rows){
+  if(!rows.length) return`<tr><td colspan="9"><div class="empty"><div class="empty-icon">🔍</div>No invoices found for selected filters</div></td></tr>`;
+  return rows.map(inv=>{
+    const p=DB.parties.find(x=>x.party_id===inv.party_id)||{party_name:'—'};
+    const m=DB.materials.find(x=>x.id===inv.material_id)||{material_name:'—'};
+    const ip=inv.party_state==='Punjab';const ps=inv.payment_status||'pending';
+    return`<tr>
+      <td class="mono" style="font-weight:700;font-size:11px">INV-${inv.invoice_id}</td>
+      <td style="font-size:11px;color:var(--text3)">${new Date(inv.date).toLocaleDateString('en-IN')}</td>
+      <td style="font-weight:600">${p.party_name}</td>
+      <td><span class="badge bg">${m.material_name}</span></td>
+      <td class="mono" style="font-size:11px">${inv.quantity} T</td>
+      <td style="font-weight:700">₹${fmt(inv.final_amount)}</td>
+      <td><span class="badge ${ip?'bg':'bb'}">${ip?'CGST+SGST':'IGST'}</span></td>
+      <td><span class="ps-pill ${payClass(ps)}">${payLabel(ps)}</span></td>
+      <td><button class="btn btn-sm btnwa" onclick="shareInvToggle(${inv.invoice_id})">Share</button></td>
+    </tr>
+    <tr id="ir-${inv.invoice_id}" style="display:none"><td colspan="9" style="padding:0 12px 12px"><div id="ii-${inv.invoice_id}"></div></td></tr>`;
+  }).join('');
+}
+function renderInvoices(){
+  return`<div class="ph"><div><div class="pt">All Invoices</div><div class="ps">${DB.invoices.length} total records</div></div></div>
+  ${renderInvStats(DB.invoices)}
+  <div style="margin-bottom:12px">${renderDateFilter('inv','invFilterChanged')}</div>
+  <div class="filter-bar">
+    <div class="search-wrap" style="flex:1;min-width:180px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" id="inv-search" placeholder="Search by invoice#, party, vehicle..." oninput="invFilterChanged()">
+    </div>
+    <select id="inv-pay-filter" onchange="invFilterChanged()" style="width:130px">
+      <option value="all">All Payments</option>
+      <option value="paid">💚 Paid</option>
+      <option value="pending">🟡 Pending</option>
+      <option value="debt">🔴 Debt</option>
+    </select>
+  </div>
+  <div class="card">
+    ${DB.invoices.length===0?`<div class="empty"><div class="empty-icon">🧾</div>No invoices yet. Generate a slip and convert it to an invoice!</div>`:`<div class="tbl"><table>
+      <thead><tr><th>Invoice #</th><th>Date</th><th>Party</th><th>Material</th><th>Quantity</th><th>Total</th><th>GST Type</th><th>Payment</th><th>Share</th></tr></thead>
+      <tbody id="inv-tbody">${renderInvRows([...DB.invoices].reverse())}</tbody></table></div>`}
+  </div>`;
+}
+function shareInvToggle(id){
+  const row=document.getElementById('ir-'+id);if(!row) return;
+  if(row.style.display==='none'){row.style.display='';const inv=DB.invoices.find(x=>x.invoice_id===id);if(inv) sharePanel(inv,'ii-'+id);}
+  else row.style.display='none';
+}
+
+// ===== LEDGER =====
+function renderLedger(){
+  const bal=totalBalance();
+  const cr=DB.ledger.filter(e=>e.type==='credit').reduce((a,e)=>a+e.amount,0);
+  const dr=DB.ledger.filter(e=>e.type==='debit').reduce((a,e)=>a+e.amount,0);
+  return`<div class="ph"><div><div class="pt">Credit / Debit Ledger</div><div class="ps">Financial transaction register</div></div><button class="btn btnp" onclick="showLMo()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Transaction</button></div>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="stat stat-green"><div class="slbl">Total Credit (Sales)</div><div class="sval-sm tx-cr">₹${fmt(cr)}</div><div class="sval-sub">${DB.ledger.filter(e=>e.type==='credit').length} entries</div></div>
+    <div class="stat stat-red"><div class="slbl">Total Debit (Payments)</div><div class="sval-sm tx-dr">₹${fmt(dr)}</div><div class="sval-sub">${DB.ledger.filter(e=>e.type==='debit').length} entries</div></div>
+    <div class="stat ${bal>=0?'stat-green':'stat-red'}"><div class="slbl">Net Balance</div><div class="sval-sm" style="color:${bal>=0?'var(--green)':'var(--red)'}">₹${fmt(Math.abs(bal))} <span style="font-size:13px">${bal>=0?'CR':'DR'}</span></div><div class="sval-sub">${bal>=0?'Amount receivable':'Amount payable'}</div></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="section-hdr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Party-wise Balance
+      </div>
+      ${DB.parties.length===0?`<div class="empty"><div class="empty-icon">👤</div>No parties yet</div>`:DB.parties.map(p=>{
+        const b=partyBalance(p.party_id);
+        const pSlips=DB.slips.filter(s=>s.party_id===p.party_id);
+        const pPaid=pSlips.filter(s=>s.payment_status==='paid').reduce((a,s)=>a+s.final_amount,0);
+        const pPend=pSlips.filter(s=>s.payment_status==='pending').reduce((a,s)=>a+s.final_amount,0);
+        const pDebt=pSlips.filter(s=>s.payment_status==='debt').reduce((a,s)=>a+s.final_amount,0);
+        return`<div style="padding:12px 0;border-bottom:1px solid var(--border)">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+            <div><span style="font-weight:700;font-size:13px">${p.party_name}</span><span class="tag-chip" style="margin-left:6px">${p.state}</span></div>
+            <div style="font-weight:800;font-size:14px;color:${b>=0?'var(--green)':'var(--red)'}">₹${fmt(Math.abs(b))} <span style="font-size:11px">${b>=0?'CR':'DR'}</span></div>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <span style="font-size:10.5px;background:#E3F2E9;color:#1A6B35;padding:2px 8px;border-radius:10px;font-weight:600">💚 ₹${fmt(pPaid)}</span>
+            <span style="font-size:10.5px;background:#FEF6E0;color:#9A5A10;padding:2px 8px;border-radius:10px;font-weight:600">🟡 ₹${fmt(pPend)}</span>
+            <span style="font-size:10.5px;background:#FEECEB;color:#8B2222;padding:2px 8px;border-radius:10px;font-weight:600">🔴 ₹${fmt(pDebt)}</span>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+    <div class="card">
+      <div class="section-hdr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+        Transaction Log
+      </div>
+      ${DB.ledger.length===0?`<div class="empty"><div class="empty-icon">📒</div>No transactions yet</div>`:`<div class="tbl" style="max-height:360px;overflow-y:auto"><table>
+        <thead><tr><th>Date</th><th>Party</th><th>Type</th><th>Note</th><th>Amount</th><th></th></tr></thead>
+        <tbody>${[...DB.ledger].reverse().map(e=>{const p=DB.parties.find(x=>x.party_id===e.party_id)||{party_name:'—'};
+          return`<tr>
+            <td style="font-size:10.5px;color:var(--text3);white-space:nowrap">${new Date(e.date).toLocaleDateString('en-IN')}</td>
+            <td style="font-size:12px;font-weight:500">${p.party_name}</td>
+            <td><span class="badge ${e.type==='credit'?'bg':'br'}">${e.type==='credit'?'CR':'DR'}</span></td>
+            <td style="font-size:10.5px;color:var(--text3);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${e.note||''}">${e.note||'—'}</td>
+            <td class="${e.type==='credit'?'tx-cr':'tx-dr'}" style="white-space:nowrap">₹${fmt(e.amount)}</td>
+            <td>${!e.auto?`<button class="btn btn-xs" onclick="delLedger(${e.ledger_id})" style="color:var(--red);border-color:var(--red)">✕</button>`:'<span style="color:var(--text3);font-size:11px">auto</span>'}</td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table></div>`}
+    </div>
+  </div>
+  <div id="lmo"></div>`;
+}
+function showLMo(){document.getElementById('lmo').innerHTML=`<div class="mo-ov" onclick="if(event.target===this)closeLMo()"><div class="mo-box">
+  <div class="mo-title">Add Manual Transaction <span class="mo-close" onclick="closeLMo()">✕</span></div>
+  <div class="fg-row"><label class="flbl">Party <span class="req">*</span></label><select id="lp"><option value="">— Select Party —</option>${DB.parties.map(p=>`<option value="${p.party_id}">${p.party_name}</option>`).join('')}</select></div>
+  <div class="fg-row"><label class="flbl">Transaction Type</label>
+    <select id="lt">
+      <option value="credit">Credit — Sale / Amount Receivable</option>
+      <option value="debit">Debit — Payment Received / Expense</option>
+    </select>
+  </div>
+  <div class="g2">
+    <div class="fg-row"><label class="flbl">Amount (₹) <span class="req">*</span></label><input type="number" id="la" min="0" step="0.01" placeholder="0.00"></div>
+    <div class="fg-row"><label class="flbl">Date</label><input type="date" id="ld" value="${today()}"></div>
+  </div>
+  <div class="fg-row"><label class="flbl">Note / Description</label><input type="text" id="ln" placeholder="e.g. Payment received for Slip #1001"></div>
+  <div style="display:flex;gap:8px;margin-top:16px"><button class="btn btnp" style="flex:1" onclick="saveLedger()">Save Transaction</button><button class="btn" onclick="closeLMo()">Cancel</button></div>
+  <div id="lmsg"></div>
+</div></div>`;}
+function closeLMo(){const e=document.getElementById('lmo');if(e)e.innerHTML='';}
+function delLedger(id){if(!confirm('Delete this transaction entry?')) return;DB.ledger=DB.ledger.filter(e=>e.ledger_id!==id);saveDB();toast('Entry deleted','warning');render();}
+function saveLedger(){
+  const pid=document.getElementById('lp').value;const type=document.getElementById('lt').value;
+  const amt=parseFloat(document.getElementById('la').value)||0;const ld=document.getElementById('ld').value||today();const note=document.getElementById('ln').value.trim();
+  if(!pid||amt<=0){document.getElementById('lmsg').innerHTML='<div class="alert alert-error" style="margin-top:8px">Party and amount are required.</div>';return;}
+  DB.counters.ledger++;DB.ledger.push({ledger_id:DB.counters.ledger,party_id:parseInt(pid),type,amount:amt,note,date:new Date(ld).toISOString(),auto:false});
+  saveDB();closeLMo();toast('Transaction saved!','success');render();
+}
+
+// ===== MATERIALS =====
+function renderMats(){
+  const totalStock=DB.materials.reduce((a,m)=>a+(m.stock_tons||0),0);
+  const totalValue=DB.materials.reduce((a,m)=>a+(m.stock_value||0),0);
+  const totalSold=DB.slips.reduce((a,s)=>a+s.quantity,0);
+  return`<div class="ph"><div><div class="pt">Material Master</div><div class="ps">Rates, HSN codes & live stock management</div></div><button class="btn btnp" onclick="showMatMo()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Material</button></div>
+  <div class="g3" style="margin-bottom:14px">
+    <div class="stat stat-accent"><div class="slbl">Total Stock (All Materials)</div><div class="sval-sm">${(totalStock/1000).toFixed(4)} MT</div><div class="sval-sub">${fmt2(totalStock)} T</div></div>
+    <div class="stat stat-blue"><div class="slbl">Total Stock Value</div><div class="sval-sm" style="color:var(--blue)">₹${fmt(totalValue)}</div></div>
+    <div class="stat stat-red"><div class="slbl">Total Sold (All Time)</div><div class="sval-sm tx-dr">${(totalSold/1000).toFixed(4)} MT</div><div class="sval-sub">${fmt2(totalSold)} T</div></div>
+  </div>
+  <div id="mm-msg"></div>
+  <div class="card">
+    <div class="section-hdr">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+      Material Stock Details
+    </div>
+    ${DB.materials.map(m=>{
+      const sold=stockSold(m.id);const rem=stockRemaining(m.id);const tot=m.stock_tons||0;
+      const pct=tot>0?Math.min(100,Math.round(rem/tot*100)):0;
+      const low=(m.min_stock||0)>0&&rem<=(m.min_stock||0);
+      return`<div style="border:1px solid ${low?'#f4bbb8':'var(--border)'};border-radius:var(--r);padding:16px;margin-bottom:12px;background:${low?'#FFFAFA':'var(--surface)'};transition:all 0.15s">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <div>
+            <div style="font-size:15px;font-weight:800">${m.material_name} ${low?'<span style="color:var(--red);font-size:11px;font-weight:700">⚠ Low Stock</span>':''}</div>
+            <div class="mono" style="font-size:11px;color:var(--text3);margin-top:3px">HSN: ${m.hsn_code} &nbsp;·&nbsp; GST: ${m.gst_percent}% &nbsp;·&nbsp; Selling Rate: ₹${m.rate}/T</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn btn-sm btng" onclick="showAddStockMo(${m.id})">+ Add Stock</button>
+            <button class="btn btn-sm" onclick="showMatMo(${m.id})">Edit</button>
+          </div>
+        </div>
+        <div class="g4" style="gap:10px;margin-bottom:12px">
+          <div style="background:var(--surface2);border-radius:var(--r);padding:10px;text-align:center;border:1px solid var(--border)">
+            <div style="font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase">Stock In</div>
+            <div style="font-size:15px;font-weight:800;margin-top:3px">${(tot/1000).toFixed(4)}</div>
+            <div style="font-size:10px;color:var(--text3)">MT</div>
+          </div>
+          <div style="background:var(--red-light);border-radius:var(--r);padding:10px;text-align:center;border:1px solid #f4bbb8">
+            <div style="font-size:10px;color:var(--red);font-weight:700;text-transform:uppercase">Sold</div>
+            <div style="font-size:15px;font-weight:800;color:var(--red);margin-top:3px">${(sold/1000).toFixed(4)}</div>
+            <div style="font-size:10px;color:var(--text3)">MT</div>
+          </div>
+          <div style="background:var(--green-light);border-radius:var(--r);padding:10px;text-align:center;border:1px solid #b8e0c4">
+            <div style="font-size:10px;color:var(--green);font-weight:700;text-transform:uppercase">Available</div>
+            <div style="font-size:15px;font-weight:800;color:var(--green);margin-top:3px">${(rem/1000).toFixed(4)}</div>
+            <div style="font-size:10px;color:var(--text3)">MT</div>
+          </div>
+          <div style="background:var(--blue-light);border-radius:var(--r);padding:10px;text-align:center;border:1px solid #b8d4f0">
+            <div style="font-size:10px;color:var(--blue);font-weight:700;text-transform:uppercase">Stock Value</div>
+            <div style="font-size:15px;font-weight:800;color:var(--blue);margin-top:3px">₹${fmt(m.stock_value||0)}</div>
+            <div style="font-size:10px;color:var(--text3)">Total</div>
+          </div>
+        </div>
+        <div style="margin-bottom:5px;display:flex;justify-content:space-between;font-size:11.5px"><span style="font-weight:600">Stock Level — ${pct}% available</span><span style="color:var(--text3)">${(m.min_stock||0)>0?`Min alert: ${m.min_stock}T`:''}</span></div>
+        <div class="stock-bar-wrap" style="height:10px"><div class="stock-bar ${pct<20?'low':pct<50?'mid':''}" style="width:${pct}%;height:10px"></div></div>
+      </div>`;
+    }).join('')}
+  </div>
+  <div id="matmo"></div><div id="asmmo"></div>`;
+}
+function showMatMo(id){
+  const mat=id?DB.materials.find(m=>m.id===id):null;
+  document.getElementById('matmo').innerHTML=`<div class="mo-ov" onclick="if(event.target===this)closeMM()"><div class="mo-box">
+    <div class="mo-title">${mat?'Edit':'Add'} Material <span class="mo-close" onclick="closeMM()">✕</span></div>
+    <div class="alert alert-info" style="margin-bottom:14px">Set rate and initial stock to activate this material for slip generation.</div>
+    <div class="g2">
+      <div class="fg-row"><label class="flbl">Material Name <span class="req">*</span></label><input id="mn" value="${mat?mat.material_name:''}"></div>
+      <div class="fg-row"><label class="flbl">Unit</label><input id="mu" value="${mat?mat.unit:'Ton'}"></div>
+    </div>
+    <div class="g2">
+      <div class="fg-row"><label class="flbl">Selling Rate (₹/Ton) <span class="req">*</span></label><input type="number" id="mr" value="${mat?mat.rate:0}" min="0" oninput="calcStockVal()"></div>
+      <div class="fg-row"><label class="flbl">GST Rate (%)</label><input type="number" id="mg" value="${mat?mat.gst_percent:5}" min="0" max="28"></div>
+    </div>
+    <div class="fg-row"><label class="flbl">HSN Code</label><input id="mh" value="${mat?mat.hsn_code:'251710'}"></div>
+    <div class="divider"></div>
+    <div class="mo-section">📦 Stock Information</div>
+    <div class="g2">
+      <div class="fg-row"><label class="flbl">Opening Stock (Tons)</label><input type="number" id="mst" value="${mat?mat.stock_tons||0:0}" min="0" step="0.001" oninput="calcStockVal()"></div>
+      <div class="fg-row"><label class="flbl">Stock Value (₹)</label><input type="number" id="msv" value="${mat?mat.stock_value||0:0}" min="0" placeholder="Auto-calculated"></div>
+    </div>
+    <div class="fg-row"><label class="flbl">Minimum Stock Alert (Tons)</label><input type="number" id="mms" value="${mat?mat.min_stock||0:0}" min="0" step="0.001" placeholder="Alert when stock falls below this level"></div>
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn btnp" style="flex:1" onclick="saveMat(${id||0})">${mat?'Update Material':'Add Material'}</button><button class="btn" onclick="closeMM()">Cancel</button></div>
+  </div></div>`;
+}
+function calcStockVal(){
+  const qty=parseFloat(document.getElementById('mst')?.value)||0;
+  const rate=parseFloat(document.getElementById('mr')?.value)||0;
+  const sv=document.getElementById('msv');
+  if(sv&&qty>0&&rate>0) sv.value=(qty*rate).toFixed(0);
+}
+function closeMM(){const e=document.getElementById('matmo');if(e)e.innerHTML='';}
+function saveMat(id){
+  const name=document.getElementById('mn').value.trim();const unit=document.getElementById('mu').value.trim()||'Ton';
+  const rate=parseFloat(document.getElementById('mr').value)||0;const gst=parseFloat(document.getElementById('mg').value)||5;const hsn=document.getElementById('mh').value.trim();
+  const st=parseFloat(document.getElementById('mst').value)||0;const sv=parseFloat(document.getElementById('msv').value)||0;const ms=parseFloat(document.getElementById('mms').value)||0;
+  if(!name){toast('Material name is required','error');return;}
+  if(id){const m=DB.materials.find(x=>x.id===id);if(m){m.material_name=name;m.unit=unit;m.rate=rate;m.gst_percent=gst;m.hsn_code=hsn;m.stock_tons=st;m.stock_value=sv;m.min_stock=ms;}}
+  else{const nid=Math.max(...DB.materials.map(m=>m.id),0)+1;DB.materials.push({id:nid,material_name:name,unit,rate,gst_percent:gst,hsn_code:hsn,stock_tons:st,stock_value:sv,min_stock:ms});}
+  saveDB();closeMM();toast(id?'Material updated!':'Material added!','success');render();
+}
+function showAddStockMo(mid){
+  const mat=DB.materials.find(m=>m.id===mid);if(!mat) return;
+  document.getElementById('asmmo').innerHTML=`<div class="mo-ov" onclick="if(event.target===this)closeASM()"><div class="mo-box">
+    <div class="mo-title">Add Stock — ${mat.material_name} <span class="mo-close" onclick="closeASM()">✕</span></div>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:12px;margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12.5px"><span style="color:var(--text3)">Current Opening Stock</span><span style="font-weight:700">${fmt2(mat.stock_tons||0)} T</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12.5px"><span style="color:var(--text3)">Total Sold</span><span class="tx-dr">${fmt2(stockSold(mid))} T</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;border-top:1px solid var(--border);margin-top:6px;padding-top:6px"><span>Available Now</span><span class="tx-cr">${fmt2(stockRemaining(mid))} T</span></div>
+    </div>
+    <div class="fg-row"><label class="flbl">Quantity to Add (Tons) <span class="req">*</span></label><input type="number" id="asq" min="0" step="0.001" placeholder="0.000" oninput="updASVal()"></div>
+    <div class="fg-row"><label class="flbl">Purchase Rate (₹/T) — for stock valuation</label><input type="number" id="asr" value="${mat.rate}" min="0" step="0.01" oninput="updASVal()"></div>
+    <div class="fg-row"><label class="flbl">Stock Value Added (₹)</label><input type="number" id="asv" placeholder="Auto-calculated from qty × rate"></div>
+    <div class="fg-row"><label class="flbl">Note (Supplier, Purchase Date, etc.)</label><input type="text" id="asn" placeholder="e.g. Purchased from XYZ Quarry on 01/05/2026"></div>
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn btng" style="flex:1" onclick="saveAddStock(${mid})">Add Stock</button><button class="btn" onclick="closeASM()">Cancel</button></div>
+  </div></div>`;
+}
+function updASVal(){
+  const qty=parseFloat(document.getElementById('asq')?.value)||0;
+  const rate=parseFloat(document.getElementById('asr')?.value)||0;
+  const sv=document.getElementById('asv');if(sv&&qty>0&&rate>0) sv.value=(qty*rate).toFixed(0);
+}
+function closeASM(){const e=document.getElementById('asmmo');if(e)e.innerHTML='';}
+function saveAddStock(mid){
+  const qty=parseFloat(document.getElementById('asq').value)||0;
+  const sv=parseFloat(document.getElementById('asv').value)||0;
+  if(qty<=0){toast('Enter a valid quantity','error');return;}
+  const mat=DB.materials.find(m=>m.id===mid);
+  if(mat){mat.stock_tons=(mat.stock_tons||0)+qty;mat.stock_value=(mat.stock_value||0)+sv;}
+  saveDB();closeASM();toast(`Stock updated for ${mat.material_name}!`,'success');render();
+}
+
+// ===== STOCK OVERVIEW =====
+function renderStock(){
+  const totalIn=DB.materials.reduce((a,m)=>a+(m.stock_tons||0),0);
+  const totalSold=DB.slips.reduce((a,s)=>a+s.quantity,0);
+  const totalRem=Math.max(0,totalIn-totalSold);
+  const totalVal=DB.materials.reduce((a,m)=>a+(m.stock_value||0),0);
+  return`<div class="ph"><div><div class="pt">Stock Overview</div><div class="ps">Real-time inventory across all materials</div></div><button class="btn btnp" onclick="nav('materials')">Manage Materials →</button></div>
+  <div class="g4" style="margin-bottom:14px">
+    <div class="stat stat-accent"><div class="slbl">Total Stock In</div><div class="sval-sm">${(totalIn/1000).toFixed(4)} MT</div><div class="sval-sub">${fmt2(totalIn)} T</div></div>
+    <div class="stat stat-red"><div class="slbl">Total Dispatched</div><div class="sval-sm tx-dr">${(totalSold/1000).toFixed(4)} MT</div><div class="sval-sub">${fmt2(totalSold)} T</div></div>
+    <div class="stat stat-green"><div class="slbl">Total Available</div><div class="sval-sm tx-cr">${(totalRem/1000).toFixed(4)} MT</div><div class="sval-sub">${fmt2(totalRem)} T</div></div>
+    <div class="stat stat-blue"><div class="slbl">Total Inventory Value</div><div class="sval-sm" style="color:var(--blue)">₹${fmt(totalVal)}</div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="section-hdr">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+      Material-wise Inventory Summary
+    </div>
+    <div class="tbl"><table>
+      <thead><tr><th>Material</th><th>HSN Code</th><th>Selling Rate</th><th>Opening Stock (MT)</th><th>Dispatched (MT)</th><th>Available (MT)</th><th>Min Alert</th><th>Inventory Value</th><th>Status</th></tr></thead>
+      <tbody>${DB.materials.map(m=>{const sold=stockSold(m.id);const rem=stockRemaining(m.id);const tot=m.stock_tons||0;const pct=tot>0?rem/tot*100:0;const low=(m.min_stock||0)>0&&rem<=(m.min_stock||0);
+      return`<tr ${low?'style="background:#FFFAFA"':''}>
+        <td style="font-weight:700">${m.material_name}${low?'<span style="color:var(--red);font-size:10px;margin-left:4px;font-weight:700">⚠ Low</span>':''}</td>
+        <td class="mono" style="font-size:11px">${m.hsn_code}</td>
+        <td style="font-weight:600">₹${m.rate}/T</td>
+        <td style="font-weight:600">${(tot/1000).toFixed(4)}<div style="font-size:10px;color:var(--text3)">${fmt2(tot)} T</div></td>
+        <td class="tx-dr">${(sold/1000).toFixed(4)}<div style="font-size:10px;color:var(--text3)">${fmt2(sold)} T</div></td>
+        <td class="tx-cr" style="font-weight:700">${(rem/1000).toFixed(4)}<div style="font-size:10px;color:var(--text3)">${fmt2(rem)} T</div></td>
+        <td style="font-size:11px;color:var(--text3)">${m.min_stock||0} T</td>
+        <td>₹${fmt(m.stock_value||0)}</td>
+        <td><span class="badge ${tot===0?'ba':pct<20?'br':pct<50?'ba':'bg'}">${tot===0?'Not Set':pct<20?'Critical':pct<50?'Low':'Good'}</span></td>
+      </tr>`;}).join('')}</tbody></table></div>
+  </div>
+  <div class="card">
+    <div class="section-hdr">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Stock vs Dispatched — Visual Comparison
+    </div>
+    <div style="position:relative;height:${DB.materials.length*60+80}px"><canvas id="stock-chart" role="img" aria-label="Stock comparison chart"></canvas></div>
+  </div>`;
+}
+function initStockChart(){
+  setTimeout(()=>{
+    const c=document.getElementById('stock-chart');if(!c||typeof Chart==='undefined') return;
+    const labels=DB.materials.map(m=>m.material_name);
+    const si=DB.materials.map(m=>m.stock_tons||0);
+    const sold=DB.materials.map(m=>stockSold(m.id));
+    const rem=DB.materials.map((m,i)=>Math.max(0,(m.stock_tons||0)-sold[i]));
+    if(chartInst.stock)try{chartInst.stock.destroy()}catch(e){}
+    chartInst.stock=new Chart(c,{type:'bar',data:{labels,datasets:[
+      {label:'Opening Stock',data:si,backgroundColor:'#2E8C5A',borderRadius:4},
+      {label:'Dispatched',data:sold,backgroundColor:'#C0392B',borderRadius:4},
+      {label:'Available',data:rem,backgroundColor:'#1B4F8A',borderRadius:4}
+    ]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{font:{size:11},usePointStyle:true}}},scales:{x:{ticks:{font:{size:10}},grid:{color:'rgba(0,0,0,0.04)'}},y:{ticks:{font:{size:12}}}}}});
+  },80);
+}
+
+// ===== ANALYTICS =====
+function getSalesData(period){
+  const now=new Date();const slips=DB.slips;let labels=[],totals=[],byMat={};
+  DB.materials.forEach(m=>{byMat[m.id]=[]});
+  if(period==='day'){for(let i=6;i>=0;i--){const d=new Date(now);d.setDate(d.getDate()-i);const ds=d.toISOString().split('T')[0];labels.push(d.toLocaleDateString('en-IN',{weekday:'short',day:'numeric'}));const ds2=slips.filter(s=>s.date.startsWith(ds));totals.push(ds2.reduce((a,s)=>a+s.final_amount,0));DB.materials.forEach(m=>{byMat[m.id].push(ds2.filter(s=>s.material_id===m.id).reduce((a,s)=>a+s.quantity,0));});}}
+  else if(period==='week'){for(let i=7;i>=0;i--){const wE=new Date(now);wE.setDate(wE.getDate()-i*7);const wS=new Date(wE);wS.setDate(wS.getDate()-6);labels.push('Wk '+(8-i));const ws=slips.filter(s=>{const d=new Date(s.date);return d>=wS&&d<=wE;});totals.push(ws.reduce((a,s)=>a+s.final_amount,0));DB.materials.forEach(m=>{byMat[m.id].push(ws.filter(s=>s.material_id===m.id).reduce((a,s)=>a+s.quantity,0));});}}
+  else if(period==='month'){for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);labels.push(d.toLocaleDateString('en-IN',{month:'short',year:'2-digit'}));const ms=slips.filter(s=>{const sd=new Date(s.date);return sd.getFullYear()===d.getFullYear()&&sd.getMonth()===d.getMonth();});totals.push(ms.reduce((a,s)=>a+s.final_amount,0));DB.materials.forEach(m=>{byMat[m.id].push(ms.filter(s=>s.material_id===m.id).reduce((a,s)=>a+s.quantity,0));});}}
+  else{for(let i=2;i>=0;i--){const yr=now.getFullYear()-i;labels.push(String(yr));const ys=slips.filter(s=>new Date(s.date).getFullYear()===yr);totals.push(ys.reduce((a,s)=>a+s.final_amount,0));DB.materials.forEach(m=>{byMat[m.id].push(ys.filter(s=>s.material_id===m.id).reduce((a,s)=>a+s.quantity,0));});}}
+  return{labels,totals,byMat};
+}
+let anPeriod='month';
+function renderAnalytics(){
+  const totalAll=DB.slips.reduce((a,s)=>a+s.final_amount,0);const totalQty=DB.slips.reduce((a,s)=>a+s.quantity,0);
+  const avgSlip=DB.slips.length?totalAll/DB.slips.length:0;
+  return`<div class="ph"><div><div class="pt">Sales Analytics</div><div class="ps">Revenue & quantity breakdown across all periods</div></div></div>
+  <div class="g4" style="margin-bottom:14px">
+    <div class="stat stat-accent"><div class="slbl">Total Revenue (All Time)</div><div class="sval-sm" style="color:var(--accent)">₹${fmt(totalAll)}</div></div>
+    <div class="stat stat-blue"><div class="slbl">Total Quantity Sold</div><div class="sval-sm">${(totalQty/1000).toFixed(4)} MT</div><div class="sval-sub">${fmt2(totalQty)} T</div></div>
+    <div class="stat"><div class="slbl">Total Slips Generated</div><div class="sval-sm">${DB.slips.length}</div></div>
+    <div class="stat stat-green"><div class="slbl">Average per Slip</div><div class="sval-sm tx-cr">₹${fmt(avgSlip)}</div></div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px">
+      <div class="section-hdr" style="margin:0;border:0;padding:0">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Revenue Trend
+      </div>
+      <div class="seg-tabs">
+        <button class="seg-tab" id="tab-day" onclick="switchP('day')">Daily</button>
+        <button class="seg-tab" id="tab-week" onclick="switchP('week')">Weekly</button>
+        <button class="seg-tab on" id="tab-month" onclick="switchP('month')">Monthly</button>
+        <button class="seg-tab" id="tab-year" onclick="switchP('year')">Yearly</button>
+      </div>
+    </div>
+    <div style="position:relative;height:230px"><canvas id="rev-chart" role="img" aria-label="Revenue trend chart"></canvas></div>
+  </div>
+  <div class="g2">
+    <div class="card">
+      <div class="section-hdr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+        Quantity by Material
+      </div>
+      <div style="position:relative;height:230px"><canvas id="mat-chart" role="img" aria-label="Material quantity chart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="section-hdr">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Material Sales Summary (All Time)
+      </div>
+      ${DB.materials.map(m=>{const sold=stockSold(m.id);const rev=DB.slips.filter(s=>s.material_id===m.id).reduce((a,s)=>a+s.final_amount,0);
+      return`<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)">
+        <div>
+          <div style="font-weight:700;font-size:13px">${m.material_name}</div>
+          <div style="font-size:11px;color:var(--text3)">${(sold/1000).toFixed(4)} MT dispatched</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-weight:800;color:var(--accent);font-size:14px">₹${fmt(rev)}</div>
+          <div style="font-size:10.5px;color:var(--text3)">${DB.slips.filter(s=>s.material_id===m.id).length} slips</div>
+        </div>
+      </div>`;}).join('')}
+    </div>
+  </div>`;
+}
+function switchP(p){
+  anPeriod=p;['day','week','month','year'].forEach(x=>{const el=document.getElementById('tab-'+x);if(el) el.className='seg-tab'+(x===p?' on':'');});initCharts(p);
+}
+function initCharts(p){
+  const{labels,totals,byMat}=getSalesData(p);
+  const colors=['#2E8C5A','#1B4F8A','#C47A15','#C0392B','#6C3483','#0E7490'];
+  if(chartInst.rev)try{chartInst.rev.destroy()}catch(e){}
+  const rc=document.getElementById('rev-chart');
+  if(rc&&typeof Chart!=='undefined') chartInst.rev=new Chart(rc,{type:'bar',data:{labels,datasets:[{label:'Revenue (₹)',data:totals,backgroundColor:'#2E8C5A',borderRadius:5,hoverBackgroundColor:'#1A6B35'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'₹'+fmt(c.raw)}}},scales:{y:{ticks:{callback:v=>'₹'+fmt(v),font:{size:10}},grid:{color:'rgba(0,0,0,0.04)'}},x:{ticks:{font:{size:10},maxRotation:0},grid:{display:false}}}}});
+  if(chartInst.mat)try{chartInst.mat.destroy()}catch(e){}
+  const mc=document.getElementById('mat-chart');
+  if(mc&&typeof Chart!=='undefined') chartInst.mat=new Chart(mc,{type:'bar',data:{labels,datasets:DB.materials.map((m,i)=>({label:m.material_name,data:byMat[m.id],backgroundColor:colors[i%colors.length],borderRadius:3}))},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{font:{size:10},usePointStyle:true}}},scales:{x:{stacked:true,ticks:{font:{size:10},maxRotation:0}},y:{stacked:true,ticks:{font:{size:10}}}}}});
+}
+
+// ===== PARTIES =====
+function renderParties(){
+  return`<div class="ph"><div><div class="pt">Party Master</div><div class="ps">${DB.parties.length} parties registered</div></div><button class="btn btnp" onclick="showPMo()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Party</button></div>
+  <div class="card">
+    ${DB.parties.length===0?`<div class="empty"><div class="empty-icon">👤</div>No parties added yet. Add your first customer or buyer!</div>`:`<div class="tbl"><table>
+      <thead><tr><th>Party ID</th><th>Party Name</th><th>Phone</th><th>State</th><th>GST Treatment</th><th>Total Qty (MT)</th><th>💚 Paid</th><th>🟡 Pending</th><th>🔴 Debt</th><th>Outstanding</th><th>Actions</th></tr></thead>
+      <tbody>${DB.parties.map(p=>{
+        const pSlips=DB.slips.filter(s=>s.party_id===p.party_id);
+        const pQty=pSlips.reduce((a,s)=>a+s.quantity,0);
+        const pPaid=pSlips.filter(s=>s.payment_status==='paid').reduce((a,s)=>a+s.final_amount,0);
+        const pPend=pSlips.filter(s=>s.payment_status==='pending').reduce((a,s)=>a+s.final_amount,0);
+        const pDebt=pSlips.filter(s=>s.payment_status==='debt').reduce((a,s)=>a+s.final_amount,0);
+        const outstanding=pPend+pDebt;
+        return`<tr>
+          <td class="mono" style="font-size:11px">P-${p.party_id}</td>
+          <td style="font-weight:700">${p.party_name}</td>
+          <td class="mono" style="font-size:11px">${p.phone||'—'}</td>
+          <td><span class="tag-chip">${p.state}</span></td>
+          <td><span class="badge ${gstTypeBadge(p.state)}">${gstTypeLabel(p.state)}</span></td>
+          <td class="mono" style="font-size:11px">${(pQty/1000).toFixed(4)} MT<div style="font-size:10px;color:var(--text3)">${fmt2(pQty)} T</div></td>
+          <td class="tx-cr">₹${fmt(pPaid)}</td>
+          <td class="tx-pd">₹${fmt(pPend)}</td>
+          <td class="tx-dr">₹${fmt(pDebt)}</td>
+          <td style="font-weight:800;color:${outstanding>0?'var(--red)':'var(--green)'}">₹${fmt(outstanding)} ${outstanding>0?'🔺':'✅'}</td>
+          <td style="white-space:nowrap">
+            <button class="btn btn-sm" onclick="showPMo(${p.party_id})">Edit</button>
+            <button class="btn btn-sm" onclick="delParty(${p.party_id})" style="color:var(--red);border-color:var(--red);margin-left:4px">Delete</button>
+          </td>
+        </tr>`;}).join('')}</tbody></table></div>`}
+  </div>
+  <div id="pmo"></div>`;
+}
+function showPMo(id){
+  const party=id?DB.parties.find(p=>p.party_id===id):null;
+  document.getElementById('pmo').innerHTML=`<div class="mo-ov" onclick="if(event.target===this)closePM()"><div class="mo-box">
+    <div class="mo-title">${party?'Edit':'Add'} Party <span class="mo-close" onclick="closePM()">✕</span></div>
+    <div class="fg-row"><label class="flbl">Party / Customer Name <span class="req">*</span></label><input id="pn" value="${party?party.party_name:''}" placeholder="Full company or individual name"></div>
+    <div class="fg-row"><label class="flbl">Phone Number <span style="color:var(--text3)">(for WhatsApp/SMS)</span></label><input id="pp" value="${party?party.phone||'':''}" placeholder="98765XXXXX" type="tel"></div>
+    <div class="fg-row"><label class="flbl">State <span class="req">*</span></label><select id="ps2">${STATES.map(s=>`<option value="${s}" ${party&&party.state===s?'selected':''}>${s}</option>`).join('')}</select>
+      <div class="field-hint">Punjab = CGST+SGST, Other states = IGST</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn btnp" style="flex:1" onclick="saveParty(${id||0})">${party?'Update Party':'Add Party'}</button><button class="btn" onclick="closePM()">Cancel</button></div>
+  </div></div>`;
+}
+function closePM(){const e=document.getElementById('pmo');if(e)e.innerHTML='';}
+function delParty(id){
+  const hasSlips=DB.slips.some(s=>s.party_id===id);
+  if(hasSlips&&!confirm('This party has existing slips. Deleting will keep slips but remove party. Continue?')) return;
+  else if(!hasSlips&&!confirm('Delete this party?')) return;
+  DB.parties=DB.parties.filter(p=>p.party_id!==id);saveDB();toast('Party deleted','warning');render();
+}
+function saveParty(id){
+  const name=document.getElementById('pn').value.trim();const phone=document.getElementById('pp').value.trim();const state=document.getElementById('ps2').value;
+  if(!name||!state){toast('Party name and state are required','error');return;}
+  if(id){const p=DB.parties.find(x=>x.party_id===id);if(p){p.party_name=name;p.phone=phone;p.state=state;}}
+  else{const nid=DB.parties.length?Math.max(...DB.parties.map(p=>p.party_id))+1:1;DB.parties.push({party_id:nid,party_name:name,phone,state});}
+  saveDB();closePM();toast(id?'Party updated!':'Party added!','success');render();
+}
+
+// ===== SETTINGS =====
+function renderSettings(){
+  const biz=DB.bizInfo;
+  return`<div class="ph"><div><div class="pt">Business Settings</div><div class="ps">Configure your crusher plant information</div></div></div>
+  <div class="settings-group">
+    <div style="font-size:14px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Business Information
+    </div>
+    <div class="fg-row"><label class="flbl">Business / Plant Name <span class="req">*</span></label><input id="biz-name" value="${biz.name||''}"></div>
+    <div class="fg-row"><label class="flbl">GSTIN <span class="req">*</span></label><input id="biz-gstin" value="${biz.gstin||''}" placeholder="03XXXXXXXXXXXXXZX" class="mono"></div>
+    <div class="fg-row"><label class="flbl">Business Address</label><input id="biz-addr" value="${biz.address||''}" placeholder="Village/Mohalla, District, Punjab"></div>
+    <div class="fg-row"><label class="flbl">Contact Phone</label><input id="biz-phone" value="${biz.phone||''}" placeholder="98765XXXXX" type="tel"></div>
+    <button class="btn btnp" onclick="saveBizInfo()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      Save Business Info
+    </button>
+    <div id="biz-msg" style="margin-top:8px"></div>
+  </div>
+  <div class="settings-group">
+    <div style="font-size:14px;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:8px">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      Data Management
+    </div>
+    <div class="g2">
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px">Export All Data</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Download a complete backup of all your data as JSON</div>
+        <button class="btn btng" onclick="exportData()">📥 Export Backup</button>
+      </div>
+      <div>
+        <div style="font-size:13px;font-weight:700;margin-bottom:4px">Import Data</div>
+        <div style="font-size:12px;color:var(--text3);margin-bottom:10px">Restore from a previously exported JSON backup</div>
+        <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
+        <button class="btn btnb" onclick="document.getElementById('import-file').click()">📤 Import Backup</button>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div style="background:var(--red-light);border:1px solid #f4bbb8;border-radius:var(--r);padding:14px">
+      <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:4px">⚠ Danger Zone</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:10px">This will permanently delete all slips, invoices, ledger entries, parties and materials. This cannot be undone.</div>
+      <button class="btn btnr" onclick="clearAllData()">Reset All Data</button>
+    </div>
+  </div>
+  <div class="settings-group">
+    <div style="font-size:14px;font-weight:800;margin-bottom:12px">System Information</div>
+    <div class="settings-row"><span style="font-size:12px;color:var(--text3)">Version</span><span class="mono" style="font-size:12px">Crusher ERP v6.0</span></div>
+    <div class="settings-row"><span style="font-size:12px;color:var(--text3)">Total Slips</span><span style="font-size:12px;font-weight:700">${DB.slips.length}</span></div>
+    <div class="settings-row"><span style="font-size:12px;color:var(--text3)">Total Invoices</span><span style="font-size:12px;font-weight:700">${DB.invoices.length}</span></div>
+    <div class="settings-row"><span style="font-size:12px;color:var(--text3)">Total Parties</span><span style="font-size:12px;font-weight:700">${DB.parties.length}</span></div>
+    <div class="settings-row"><span style="font-size:12px;color:var(--text3)">Ledger Entries</span><span style="font-size:12px;font-weight:700">${DB.ledger.length}</span></div>
+    <div class="settings-row"><span style="font-size:12px;color:var(--text3)">Storage Used</span><span style="font-size:12px;font-weight:700">${(JSON.stringify(DB).length/1024).toFixed(1)} KB</span></div>
+  </div>`;
+}
+function saveBizInfo(){
+  DB.bizInfo.name=document.getElementById('biz-name').value.trim();
+  DB.bizInfo.gstin=document.getElementById('biz-gstin').value.trim();
+  DB.bizInfo.address=document.getElementById('biz-addr').value.trim();
+  DB.bizInfo.phone=document.getElementById('biz-phone').value.trim();
+  if(!DB.bizInfo.name||!DB.bizInfo.gstin){toast('Business name and GSTIN are required','error');return;}
+  saveDB();toast('Business info saved!','success');
+  document.getElementById('biz-msg').innerHTML=`<div class="alert alert-success">✓ Business information saved successfully.</div>`;
+  setTimeout(()=>{const e=document.getElementById('biz-msg');if(e)e.innerHTML='';},3000);
+}
+function exportData(){
+  const data=JSON.stringify(DB,null,2);const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=`crusher_erp_backup_${today()}.json`;a.click();
+  URL.revokeObjectURL(url);toast('Backup exported!','success');
+}
+function importData(input){
+  const file=input.files[0];if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{const d=JSON.parse(e.target.result);DB=d;saveDB();toast('Data imported successfully!','success');render();}
+    catch(err){toast('Invalid backup file','error');}
+  };
+  reader.readAsText(file);
+}
+function clearAllData(){
+  if(!confirm('FINAL WARNING: This will permanently delete everything. Type "CONFIRM" to proceed.')) return;
+  const v=prompt('Type CONFIRM to reset all data:');
+  if(v!=='CONFIRM'){toast('Reset cancelled','warning');return;}
+  DB={materials:[{id:1,material_name:"20mm",unit:"Ton",rate:0,gst_percent:5,hsn_code:"251710",stock_tons:0,stock_value:0,min_stock:0},{id:2,material_name:"10mm",unit:"Ton",rate:0,gst_percent:5,hsn_code:"251710",stock_tons:0,stock_value:0,min_stock:0},{id:3,material_name:"40mm",unit:"Ton",rate:0,gst_percent:5,hsn_code:"251710",stock_tons:0,stock_value:0,min_stock:0},{id:4,material_name:"65mm",unit:"Ton",rate:0,gst_percent:5,hsn_code:"251710",stock_tons:0,stock_value:0,min_stock:0},{id:5,material_name:"River Sand",unit:"Ton",rate:0,gst_percent:5,hsn_code:"250510",stock_tons:0,stock_value:0,min_stock:0}],parties:[],slips:[],invoices:[],ledger:[],counters:{slip:1000,invoice:100,ledger:1},bizInfo:{name:"Your Crusher & Aggregates",gstin:"03XXXXX0000X0XX",address:"Village/Area, Dist., Punjab",phone:""}};
+  saveDB();toast('All data cleared','warning');render();
+}
+
+render();
+</script>
+</body>
+</html>
